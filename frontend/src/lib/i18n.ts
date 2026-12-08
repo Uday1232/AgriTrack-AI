@@ -1,4 +1,4 @@
-import type { LanguagePreference, Role } from "./types";
+import type { CropStatus, LanguagePreference, Role } from "./types";
 
 export interface Dictionary {
   brand: string;
@@ -45,6 +45,108 @@ export interface Dictionary {
     loading: string;
     portalDescriptions: Record<Role, string>;
     highlights: Record<Role, string[]>;
+  };
+  farmer: {
+    portalTitle: string;
+    portalSubtitle: string;
+    addCrop: string;
+    kpis: {
+      activeCrops: string;
+      cultivatedArea: string;
+      acresUnit: string;
+      harvestedSeasons: string;
+      netProfitLoss: string;
+    };
+    filters: {
+      all: string;
+      PLANNED: string;
+      GROWING: string;
+      HARVESTED: string;
+    };
+    statuses: Record<CropStatus, string>;
+    card: {
+      sowing: string;
+      expectedHarvest: string;
+      actualHarvest: string;
+      expectedYield: string;
+      actualYield: string;
+      quintalUnit: string;
+      estimatedCost: string;
+      actualCost: string;
+      saleRevenue: string;
+      profit: string;
+      loss: string;
+      breakEven: string;
+      pendingActuals: string;
+      edit: string;
+      markGrowing: string;
+      recordHarvest: string;
+      delete: string;
+      confirmDeleteTitle: string;
+      confirmDeleteAction: string;
+      cancel: string;
+      notSet: string;
+    };
+    form: {
+      addTitle: string;
+      editTitle: string;
+      subtitle: string;
+      cropName: string;
+      cropNamePlaceholder: string;
+      variety: string;
+      varietyPlaceholder: string;
+      areaAcres: string;
+      soilType: string;
+      soilTypePlaceholder: string;
+      irrigationType: string;
+      irrigationTypePlaceholder: string;
+      state: string;
+      district: string;
+      sowingDate: string;
+      expectedHarvestDate: string;
+      expectedYieldQuintal: string;
+      estimatedCost: string;
+      actualHarvestDate: string;
+      actualYieldQuintal: string;
+      actualCost: string;
+      saleRevenue: string;
+      notes: string;
+      notesPlaceholder: string;
+      saveCreate: string;
+      saveUpdate: string;
+      saving: string;
+      cancel: string;
+      validation: {
+        cropNameRequired: string;
+        areaInvalid: string;
+        locationRequired: string;
+        nonNegativeNumber: string;
+        harvestBeforeSowing: string;
+      };
+    };
+    harvestModal: {
+      title: string;
+      subtitle: string;
+      actualHarvestDate: string;
+      actualYieldQuintal: string;
+      actualCost: string;
+      saleRevenue: string;
+      notes: string;
+      confirm: string;
+      saving: string;
+      cancel: string;
+    };
+    empty: {
+      title: string;
+      filteredTitle: string;
+      description: string;
+      cta: string;
+    };
+    feedback: {
+      loadError: string;
+      actionError: string;
+      retry: string;
+    };
   };
 }
 
@@ -139,6 +241,112 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         ],
       },
     },
+    farmer: {
+      portalTitle: "Farmer Crop Portal",
+      portalSubtitle: "Manage your seasons from sowing to harvest and track real profit per crop.",
+      addCrop: "Add Crop",
+      kpis: {
+        activeCrops: "Active Crops",
+        cultivatedArea: "Cultivated Area",
+        acresUnit: "Acres",
+        harvestedSeasons: "Harvested Seasons",
+        netProfitLoss: "Net Profit / Loss",
+      },
+      filters: {
+        all: "All",
+        PLANNED: "Planned",
+        GROWING: "Growing",
+        HARVESTED: "Harvested",
+      },
+      statuses: {
+        PLANNED: "Planned",
+        GROWING: "Growing",
+        HARVESTED: "Harvested",
+      },
+      card: {
+        sowing: "Sowing",
+        expectedHarvest: "Expected Harvest",
+        actualHarvest: "Harvested On",
+        expectedYield: "Expected Yield",
+        actualYield: "Actual Yield",
+        quintalUnit: "qtl",
+        estimatedCost: "Est. Cost",
+        actualCost: "Actual Cost",
+        saleRevenue: "Sale Revenue",
+        profit: "Net Profit",
+        loss: "Net Loss",
+        breakEven: "Break-even",
+        pendingActuals: "Pending actuals",
+        edit: "Edit",
+        markGrowing: "Mark Growing",
+        recordHarvest: "Record Harvest",
+        delete: "Delete",
+        confirmDeleteTitle: "Delete this crop record?",
+        confirmDeleteAction: "Confirm Delete",
+        cancel: "Cancel",
+        notSet: "Not set",
+      },
+      form: {
+        addTitle: "Register New Crop",
+        editTitle: "Edit Crop Details",
+        subtitle: "Enter field details, expected harvest timeline, and budget estimates.",
+        cropName: "Crop Name",
+        cropNamePlaceholder: "e.g. Onion, Soybean, Wheat",
+        variety: "Variety",
+        varietyPlaceholder: "e.g. N-53 Red",
+        areaAcres: "Area (Acres)",
+        soilType: "Soil Type",
+        soilTypePlaceholder: "e.g. Black Cotton, Loamy",
+        irrigationType: "Irrigation Type",
+        irrigationTypePlaceholder: "e.g. Drip, Canal, Rainfed",
+        state: "State",
+        district: "District",
+        sowingDate: "Sowing Date",
+        expectedHarvestDate: "Expected Harvest Date",
+        expectedYieldQuintal: "Expected Yield (Quintals)",
+        estimatedCost: "Estimated Cost (₹)",
+        actualHarvestDate: "Actual Harvest Date",
+        actualYieldQuintal: "Actual Yield (Quintals)",
+        actualCost: "Actual Cost (₹)",
+        saleRevenue: "Sale Revenue (₹)",
+        notes: "Field Notes",
+        notesPlaceholder: "Fertilizer plan, seed batch, weather notes...",
+        saveCreate: "Save Crop",
+        saveUpdate: "Save Changes",
+        saving: "Saving...",
+        cancel: "Cancel",
+        validation: {
+          cropNameRequired: "Please enter a crop name.",
+          areaInvalid: "Area must be greater than 0 acres.",
+          locationRequired: "State and district are required.",
+          nonNegativeNumber: "Numeric values cannot be negative.",
+          harvestBeforeSowing: "Expected harvest date cannot be earlier than sowing date.",
+        },
+      },
+      harvestModal: {
+        title: "Record Harvest Completion",
+        subtitle: "Capture final yield, cost, and revenue to calculate profit for this season.",
+        actualHarvestDate: "Actual Harvest Date",
+        actualYieldQuintal: "Actual Yield (Quintals)",
+        actualCost: "Actual Cost (₹)",
+        saleRevenue: "Sale Revenue (₹)",
+        notes: "Harvest Notes",
+        confirm: "Complete Harvest",
+        saving: "Updating...",
+        cancel: "Cancel",
+      },
+      empty: {
+        title: "No crops registered yet",
+        filteredTitle: "No crops match this stage",
+        description: "Add your first planned or active crop to track sowing dates, expenses, and profits.",
+        cta: "Add Your First Crop",
+      },
+      feedback: {
+        loadError: "Could not load your crop records.",
+        actionError: "Action could not be completed. Please try again.",
+        retry: "Retry",
+      },
+    },
   },
   MR: {
     brand: "AgriTrack AI",
@@ -228,6 +436,112 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
           "तयार मालासाठी थेट खरेदी प्रस्ताव",
           "हंगामी आगाऊ उत्पादन मागणी",
         ],
+      },
+    },
+    farmer: {
+      portalTitle: "शेतकरी पीक पोर्टल",
+      portalSubtitle: "पेरणीपासून काढणीपर्यंत प्रत्येक हंगामाची नोंद ठेवा आणि पिकांचा नफा-तोटा पहा.",
+      addCrop: "नवीन पीक जोडा",
+      kpis: {
+        activeCrops: "सक्रिय पिके",
+        cultivatedArea: "लागवड क्षेत्र",
+        acresUnit: "एकर",
+        harvestedSeasons: "काढणी पूर्ण हंगाम",
+        netProfitLoss: "निव्वळ नफा / तोटा",
+      },
+      filters: {
+        all: "सर्व",
+        PLANNED: "नियोजित",
+        GROWING: "वाढीच्या टप्प्यात",
+        HARVESTED: "काढणी पूर्ण",
+      },
+      statuses: {
+        PLANNED: "नियोजित",
+        GROWING: "वाढीच्या टप्प्यात",
+        HARVESTED: "काढणी पूर्ण",
+      },
+      card: {
+        sowing: "पेरणी",
+        expectedHarvest: "अपेक्षित काढणी",
+        actualHarvest: "प्रत्यक्ष काढणी",
+        expectedYield: "अपेक्षित उत्पादन",
+        actualYield: "प्रत्यक्ष उत्पादन",
+        quintalUnit: "क्विंटल",
+        estimatedCost: "अंदाजित खर्च",
+        actualCost: "प्रत्यक्ष खर्च",
+        saleRevenue: "विक्री उत्पन्न",
+        profit: "निव्वळ नफा",
+        loss: "निव्वळ तोटा",
+        breakEven: "ना नफा ना तोटा",
+        pendingActuals: "प्रत्यक्ष नोंदी प्रलंबित",
+        edit: "संपादित करा",
+        markGrowing: "वाढीस सुरुवात नोंदवा",
+        recordHarvest: "काढणी नोंदवा",
+        delete: "हटवा",
+        confirmDeleteTitle: "ही पीक नोंद हटवायची का?",
+        confirmDeleteAction: "होय, हटवा",
+        cancel: "रद्द करा",
+        notSet: "नमूद नाही",
+      },
+      form: {
+        addTitle: "नवीन पीक नोंदवा",
+        editTitle: "पीक तपशील बदला",
+        subtitle: "शेताचा तपशील, अपेक्षित काढणी तारीख आणि अंदाजित खर्च भरा.",
+        cropName: "पिकाचे नाव",
+        cropNamePlaceholder: "उदा. कांदा, सोयाबीन, गहू",
+        variety: "वाण / जात",
+        varietyPlaceholder: "उदा. N-53 लाल",
+        areaAcres: "क्षेत्रफळ (एकर)",
+        soilType: "जमिनीचा प्रकार",
+        soilTypePlaceholder: "उदा. काळी कसदार, गाळाची",
+        irrigationType: "सिंचन पद्धत",
+        irrigationTypePlaceholder: "उदा. ठिबक, पाटपाणी, जिरायती",
+        state: "राज्य",
+        district: "जिल्हा",
+        sowingDate: "पेरणी तारीख",
+        expectedHarvestDate: "अपेक्षित काढणी तारीख",
+        expectedYieldQuintal: "अपेक्षित उत्पादन (क्विंटल)",
+        estimatedCost: "अंदाजित खर्च (₹)",
+        actualHarvestDate: "प्रत्यक्ष काढणी तारीख",
+        actualYieldQuintal: "प्रत्यक्ष उत्पादन (क्विंटल)",
+        actualCost: "प्रत्यक्ष खर्च (₹)",
+        saleRevenue: "विक्री उत्पन्न (₹)",
+        notes: "शेतीच्या नोंदी",
+        notesPlaceholder: "खत नियोजन, बियाणे तपशील, हवामान नोंदी...",
+        saveCreate: "पीक जतन करा",
+        saveUpdate: "बदल जतन करा",
+        saving: "जतन करत आहे...",
+        cancel: "रद्द करा",
+        validation: {
+          cropNameRequired: "कृपया पिकाचे नाव लिहा.",
+          areaInvalid: "क्षेत्रफळ ० एकरपेक्षा जास्त असणे आवश्यक आहे.",
+          locationRequired: "राज्य आणि जिल्हा भरणे आवश्यक आहे.",
+          nonNegativeNumber: "संख्यात्मक मूल्य शून्यापेक्षा कमी असू शकत नाही.",
+          harvestBeforeSowing: "अपेक्षित काढणी तारीख पेरणी तारखेपेक्षा आधीची असू शकत नाही.",
+        },
+      },
+      harvestModal: {
+        title: "काढणी पूर्ण झाल्याची नोंद",
+        subtitle: "या हंगामाचा नफा मोजण्यासाठी प्रत्यक्ष उत्पादन, खर्च आणि विक्री रक्कम भरा.",
+        actualHarvestDate: "प्रत्यक्ष काढणी तारीख",
+        actualYieldQuintal: "प्रत्यक्ष उत्पादन (क्विंटल)",
+        actualCost: "प्रत्यक्ष खर्च (₹)",
+        saleRevenue: "विक्री उत्पन्न (₹)",
+        notes: "काढणीच्या नोंदी",
+        confirm: "काढणी पूर्ण करा",
+        saving: "अद्यतनित करत आहे...",
+        cancel: "रद्द करा",
+      },
+      empty: {
+        title: "अद्याप कोणतेही पीक नोंदवलेले नाही",
+        filteredTitle: "या टप्प्यातील कोणतेही पीक नाही",
+        description: "पेरणी तारखा, खर्च आणि नफा ट्रॅक करण्यासाठी तुमचे पहिले पीक जोडा.",
+        cta: "पहिले पीक जोडा",
+      },
+      feedback: {
+        loadError: "पीक माहिती लोड करता आली नाही.",
+        actionError: "कृती पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+        retry: "पुन्हा प्रयत्न करा",
       },
     },
   },

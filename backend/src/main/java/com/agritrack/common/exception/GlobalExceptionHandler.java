@@ -15,6 +15,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Translates application and framework exceptions into RFC 7807 ProblemDetail payloads
@@ -51,6 +52,26 @@ public class GlobalExceptionHandler {
                 "Malformed Request Body",
                 "Request body is missing or contains invalid JSON/enum values.",
                 "https://agritrack.ai/errors/malformed-request"
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "Invalid Request Parameter",
+                "Invalid value for parameter '" + ex.getName() + "'.",
+                "https://agritrack.ai/errors/invalid-parameter"
+        );
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ProblemDetail handleBadRequest(BadRequestException ex) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "Invalid Request",
+                ex.getMessage(),
+                "https://agritrack.ai/errors/bad-request"
         );
     }
 

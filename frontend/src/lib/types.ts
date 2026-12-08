@@ -2,6 +2,8 @@ export type Role = "FARMER" | "EXPERT" | "BUYER";
 
 export type LanguagePreference = "EN" | "MR";
 
+export type CropStatus = "PLANNED" | "GROWING" | "HARVESTED";
+
 export interface UserSummary {
   id: string;
   fullName: string;
@@ -26,4 +28,75 @@ export interface ProblemDetail {
   status?: number;
   detail?: string;
   errors?: Record<string, string>;
+}
+
+export interface CropResponse {
+  id: string;
+  farmerId: string;
+  cropName: string;
+  variety: string | null;
+  areaAcres: number;
+  soilType: string | null;
+  irrigationType: string | null;
+  state: string;
+  district: string;
+  sowingDate: string | null;
+  expectedHarvestDate: string | null;
+  actualHarvestDate: string | null;
+  status: CropStatus;
+  expectedYieldQuintal: number | null;
+  actualYieldQuintal: number | null;
+  estimatedCost: number | null;
+  actualCost: number | null;
+  saleRevenue: number | null;
+  netProfit: number | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FarmerCropSummaryResponse {
+  totalCrops: number;
+  activeCropsCount: number;
+  activeAreaAcres: number;
+  harvestedCount: number;
+  totalCost: number;
+  totalRevenue: number;
+  netProfitLoss: number;
+}
+
+export interface FarmerCropsListResponse {
+  summary: FarmerCropSummaryResponse;
+  crops: CropResponse[];
+}
+
+export interface CreateCropPayload {
+  cropName: string;
+  variety?: string | null;
+  areaAcres: number;
+  soilType?: string | null;
+  irrigationType?: string | null;
+  state?: string | null;
+  district?: string | null;
+  sowingDate?: string | null;
+  expectedHarvestDate?: string | null;
+  expectedYieldQuintal?: number | null;
+  estimatedCost?: number | null;
+  notes?: string | null;
+}
+
+export interface UpdateCropPayload extends CreateCropPayload {
+  actualHarvestDate?: string | null;
+  actualYieldQuintal?: number | null;
+  actualCost?: number | null;
+  saleRevenue?: number | null;
+}
+
+export interface UpdateCropStatusPayload {
+  status: CropStatus;
+  actualHarvestDate?: string | null;
+  actualYieldQuintal?: number | null;
+  actualCost?: number | null;
+  saleRevenue?: number | null;
+  notes?: string | null;
 }
