@@ -2,7 +2,7 @@ spring:
   application:
     name: agritrack-backend
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5435/agritrack}
+    url: ${SPRING_DATASOURCE_URL:${DB_URL:jdbc:postgresql://127.0.0.1:5435/agritrack}}
     username: ${SPRING_DATASOURCE_USERNAME:agritrack}
     password: ${SPRING_DATASOURCE_PASSWORD:agritrack_dev_pass}
     driver-class-name: org.postgresql.Driver

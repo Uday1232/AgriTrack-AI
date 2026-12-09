@@ -4,6 +4,8 @@ import type {
   LanguagePreference,
   PriceTrendDirection,
   Role,
+  TradeRequestStatus,
+  TradeRequestType,
 } from "./types";
 
 export interface Dictionary {
@@ -16,8 +18,10 @@ export interface Dictionary {
     dashboard: string;
     liveMandi: string;
     myCrops: string;
+    buyerOffers: string;
     expertGuidance: string;
     expertDesk: string;
+    buyerMarketplace: string;
   };
   landing: {
     heroTitle: string;
@@ -394,6 +398,111 @@ export interface Dictionary {
       retry: string;
     };
   };
+  marketplace: {
+    types: Record<TradeRequestType, string>;
+    statuses: Record<TradeRequestStatus, string>;
+    buyerOffersBtn: string;
+    buyerPortal: {
+      title: string;
+      subtitle: string;
+      tabs: {
+        harvests: string;
+        production: string;
+        requests: string;
+      };
+      filters: {
+        cropPlaceholder: string;
+        statePlaceholder: string;
+        districtPlaceholder: string;
+        searchFarmerPlaceholder: string;
+        allStages: string;
+        allTypes: string;
+        allStatuses: string;
+      };
+      listing: {
+        expectedYield: string;
+        actualYield: string;
+        expectedHarvest: string;
+        actualHarvest: string;
+        sendOffer: string;
+      };
+      farmerCard: {
+        activeCrops: string;
+        specialties: string;
+        noSpecialties: string;
+        requestProduction: string;
+      };
+      actions: {
+        acceptCounter: string;
+        cancel: string;
+      };
+      emptyHarvests: string;
+      emptyFarmers: string;
+      emptyRequests: string;
+      offerSentSuccess: string;
+    };
+    farmerInbox: {
+      title: string;
+      subtitle: string;
+      actions: {
+        accept: string;
+        counter: string;
+        reject: string;
+      };
+      counterModal: {
+        title: string;
+        subtitle: string;
+        counterPriceLabel: string;
+        noteLabel: string;
+        notePlaceholder: string;
+        invalidPrice: string;
+        submit: string;
+        submitting: string;
+        cancel: string;
+      };
+      emptyTitle: string;
+      emptyDesc: string;
+    };
+    offerModal: {
+      readyTitle: string;
+      demandTitle: string;
+      readySubtitle: string;
+      demandSubtitle: string;
+      cropNameLabel: string;
+      cropNamePlaceholder: string;
+      varietyLabel: string;
+      varietyPlaceholder: string;
+      quantityLabel: string;
+      priceLabel: string;
+      estimatedTotal: string;
+      targetDateLabel: string;
+      messageLabel: string;
+      messagePlaceholder: string;
+      validationRequired: string;
+      submitOffer: string;
+      submitDemand: string;
+      submitting: string;
+      cancel: string;
+    };
+    card: {
+      quantity: string;
+      quintalUnit: string;
+      offeredPrice: string;
+      counterPrice: string;
+      agreedPrice: string;
+      dealValue: string;
+      targetDelivery: string;
+      buyerNote: string;
+      farmerNote: string;
+      perQuintal: string;
+      notSet: string;
+    };
+    feedback: {
+      loadError: string;
+      actionError: string;
+      retry: string;
+    };
+  };
 }
 
 export const dictionaries: Record<LanguagePreference, Dictionary> = {
@@ -407,8 +516,10 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       dashboard: "Dashboard",
       liveMandi: "Live Mandi Rates",
       myCrops: "My Crops",
+      buyerOffers: "Buyer Offers",
       expertGuidance: "Expert Guidance",
       expertDesk: "Expert Desk",
+      buyerMarketplace: "Buyer Marketplace",
     },
     landing: {
       heroTitle: "Empowering Indian Farmers, Experts & Buyers in One Trusted Network",
@@ -844,6 +955,120 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         retry: "Retry",
       },
     },
+    marketplace: {
+      types: {
+        READY_STOCK: "Ready Stock",
+        PRODUCTION_DEMAND: "Production Demand",
+      },
+      statuses: {
+        PENDING: "Pending",
+        NEGOTIATING: "Countered",
+        ACCEPTED: "Accepted",
+        REJECTED: "Rejected",
+        CANCELLED: "Cancelled",
+      },
+      buyerOffersBtn: "Buyer Offers",
+      buyerPortal: {
+        title: "Buyer & Trader Marketplace",
+        subtitle: "Source ready harvests directly from farmers or place seasonal contract production requests.",
+        tabs: {
+          harvests: "Ready & Upcoming Harvests",
+          production: "Request Future Production",
+          requests: "My Trade Requests",
+        },
+        filters: {
+          cropPlaceholder: "Filter by crop (e.g. Onion, Cotton)...",
+          statePlaceholder: "State (e.g. Maharashtra)",
+          districtPlaceholder: "District (e.g. Nashik)",
+          searchFarmerPlaceholder: "Search farmer name or crop specialty...",
+          allStages: "All Harvest Stages",
+          allTypes: "All Request Types",
+          allStatuses: "All Statuses",
+        },
+        listing: {
+          expectedYield: "Expected Yield",
+          actualYield: "Actual Yield",
+          expectedHarvest: "Expected Harvest",
+          actualHarvest: "Harvested On",
+          sendOffer: "Send Purchase Offer",
+        },
+        farmerCard: {
+          activeCrops: "active crops",
+          specialties: "Crops Grown",
+          noSpecialties: "Open to seasonal crop contracts",
+          requestProduction: "Request Production",
+        },
+        actions: {
+          acceptCounter: "Accept Counter-Offer",
+          cancel: "Cancel Request",
+        },
+        emptyHarvests: "No matching harvests are available right now.",
+        emptyFarmers: "No farmers match your location or search.",
+        emptyRequests: "You haven't sent any trade requests yet.",
+        offerSentSuccess: "Your offer has been sent to the farmer! Track responses under My Trade Requests.",
+      },
+      farmerInbox: {
+        title: "Buyer Offers & Production Demands",
+        subtitle: "Review direct harvest bids and pre-season crop orders from verified traders.",
+        actions: {
+          accept: "Accept Offer",
+          counter: "Counter-Offer",
+          reject: "Reject",
+        },
+        counterModal: {
+          title: "Send Counter-Offer",
+          subtitle: "Propose a revised price per quintal and add an optional note for the buyer.",
+          counterPriceLabel: "Counter Price (₹ / Quintal)",
+          noteLabel: "Note to Buyer (Optional)",
+          notePlaceholder: "e.g. Export-grade sorting included; pickup from farm gate...",
+          invalidPrice: "Please enter a positive counter price.",
+          submit: "Send Counter-Offer",
+          submitting: "Sending...",
+          cancel: "Cancel",
+        },
+        emptyTitle: "No buyer offers yet",
+        emptyDesc: "Incoming purchase offers and future crop demand requests will appear here.",
+      },
+      offerModal: {
+        readyTitle: "Send Purchase Offer",
+        demandTitle: "Request Future Production",
+        readySubtitle: "Propose quantity and price per quintal for this harvest.",
+        demandSubtitle: "Invite this farmer to grow a target quantity for your upcoming season.",
+        cropNameLabel: "Crop Name",
+        cropNamePlaceholder: "e.g. Onion, Pomegranate, Soybean",
+        varietyLabel: "Variety (Optional)",
+        varietyPlaceholder: "e.g. N-53 Red, Bhagwa",
+        quantityLabel: "Quantity (Quintals)",
+        priceLabel: "Offered Price (₹ / Quintal)",
+        estimatedTotal: "Estimated Deal Value",
+        targetDateLabel: "Target Delivery Date",
+        messageLabel: "Message to Farmer (Optional)",
+        messagePlaceholder: "Quality expectations, pickup location, or payment terms...",
+        validationRequired: "Please enter a valid crop name, positive quantity, and positive price.",
+        submitOffer: "Send Purchase Offer",
+        submitDemand: "Send Production Request",
+        submitting: "Sending...",
+        cancel: "Cancel",
+      },
+      card: {
+        quantity: "Quantity",
+        quintalUnit: "qtl",
+        offeredPrice: "Offered Rate",
+        counterPrice: "Farmer Counter",
+        agreedPrice: "Agreed Rate",
+        dealValue: "Total Deal Value",
+        targetDelivery: "Target Delivery",
+        buyerNote: "Buyer Note",
+        farmerNote: "Farmer Reply",
+        perQuintal: "/qtl",
+        notSet: "Flexible",
+      },
+      feedback: {
+        loadError: "Could not load marketplace data.",
+        actionError: "Could not complete this request. Please try again.",
+        retry: "Retry",
+      },
+    },
   },
   MR: {
     brand: "AgriTrack AI",
@@ -855,8 +1080,10 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       dashboard: "डॅशबोर्ड",
       liveMandi: "लाईव्ह बाजारभाव",
       myCrops: "माझी पिके",
+      buyerOffers: "व्यापारी प्रस्ताव",
       expertGuidance: "तज्ज्ञ मार्गदर्शन",
       expertDesk: "तज्ज्ञ केंद्र",
+      buyerMarketplace: "खरेदी बाजारपेठ",
     },
     landing: {
       heroTitle: "शेतकरी, कृषी तज्ज्ञ आणि व्यापारी एकाच विश्वासार्ह मंचावर",
@@ -1288,6 +1515,120 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       },
       feedback: {
         loadError: "सल्लामसलत माहिती लोड करता आली नाही.",
+        actionError: "ही कृती पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+        retry: "पुन्हा प्रयत्न करा",
+      },
+    },
+    marketplace: {
+      types: {
+        READY_STOCK: "तयार माल खरेदी",
+        PRODUCTION_DEMAND: "हंगामी उत्पादन मागणी",
+      },
+      statuses: {
+        PENDING: "प्रलंबित",
+        NEGOTIATING: "दरात वाटाघाटी",
+        ACCEPTED: "मंजूर",
+        REJECTED: "नाकारले",
+        CANCELLED: "रद्द केले",
+      },
+      buyerOffersBtn: "व्यापारी प्रस्ताव",
+      buyerPortal: {
+        title: "खरेदीदार व व्यापारी बाजारपेठ",
+        subtitle: "शेतकऱ्यांकडून थेट तयार माल खरेदी करा किंवा पुढील हंगामासाठी आगाऊ उत्पादन मागणी पाठवा.",
+        tabs: {
+          harvests: "तयार व येणारे पीक",
+          production: "भविष्यातील उत्पादन मागणी",
+          requests: "माझे व्यापार प्रस्ताव",
+        },
+        filters: {
+          cropPlaceholder: "पीक शोधा (उदा. कांदा, कापूस)...",
+          statePlaceholder: "राज्य (उदा. महाराष्ट्र)",
+          districtPlaceholder: "जिल्हा (उदा. नाशिक)",
+          searchFarmerPlaceholder: "शेतकऱ्याचे नाव किंवा पीक शोधा...",
+          allStages: "सर्व पीक टप्पे",
+          allTypes: "सर्व प्रकार",
+          allStatuses: "सर्व स्थिती",
+        },
+        listing: {
+          expectedYield: "अपेक्षित उत्पादन",
+          actualYield: "प्रत्यक्ष उत्पादन",
+          expectedHarvest: "अपेक्षित काढणी",
+          actualHarvest: "काढणी तारीख",
+          sendOffer: "खरेदी प्रस्ताव पाठवा",
+        },
+        farmerCard: {
+          activeCrops: "सक्रिय पिके",
+          specialties: "घेतलेली पिके",
+          noSpecialties: "हंगामी करारासाठी उपलब्ध",
+          requestProduction: "उत्पादन मागणी पाठवा",
+        },
+        actions: {
+          acceptCounter: "शेतकरी दर मान्य करा",
+          cancel: "प्रस्ताव रद्द करा",
+        },
+        emptyHarvests: "सध्या या फिल्टरनुसार तयार पीक उपलब्ध नाही.",
+        emptyFarmers: "या परिसरातील शेतकरी आढळले नाहीत.",
+        emptyRequests: "तुम्ही अद्याप कोणताही खरेदी प्रस्ताव पाठवलेला नाही.",
+        offerSentSuccess: "तुमचा प्रस्ताव शेतकऱ्याला पाठवला आहे! स्थिती 'माझे व्यापार प्रस्ताव' मध्ये पहा.",
+      },
+      farmerInbox: {
+        title: "व्यापारी खरेदी व उत्पादन प्रस्ताव",
+        subtitle: "थेट माल खरेदीचे दर आणि व्यापाऱ्यांच्या हंगामी उत्पादन मागण्या तपासा.",
+        actions: {
+          accept: "प्रस्ताव मंजूर करा",
+          counter: "प्रति-दर (Counter) द्या",
+          reject: "नाकारा",
+        },
+        counterModal: {
+          title: "नवीन प्रति-दर (Counter-Offer) पाठवा",
+          subtitle: "तुम्हाला अपेक्षित प्रति क्विंटल दर आणि व्यापाऱ्यासाठी संदेश लिहा.",
+          counterPriceLabel: "प्रति-दर (₹ / क्विंटल)",
+          noteLabel: "व्यापाऱ्यासाठी संदेश (ऐच्छिक)",
+          notePlaceholder: "उदा. प्रतवारी केलेला माल शेतावर उपलब्ध होईल...",
+          invalidPrice: "कृपया शून्यापेक्षा जास्त दर प्रविष्ट करा.",
+          submit: "प्रति-दर पाठवा",
+          submitting: "पाठवत आहे...",
+          cancel: "रद्द करा",
+        },
+        emptyTitle: "सध्या कोणतेही व्यापारी प्रस्ताव नाहीत",
+        emptyDesc: "खरेदीदारांचे नवीन दर व हंगामी उत्पादन मागण्या येथे दिसतील.",
+      },
+      offerModal: {
+        readyTitle: "खरेदी प्रस्ताव पाठवा",
+        demandTitle: "हंगामी उत्पादन मागणी पाठवा",
+        readySubtitle: "या मालासाठी प्रमाण आणि प्रति क्विंटल दर सुचवा.",
+        demandSubtitle: "पुढील हंगामात ठराविक पीक घेण्यासाठी शेतकऱ्याला मागणी पाठवा.",
+        cropNameLabel: "पिकाचे नाव",
+        cropNamePlaceholder: "उदा. कांदा, डाळिंब, सोयाबीन",
+        varietyLabel: "वाण / जात (ऐच्छिक)",
+        varietyPlaceholder: "उदा. N-53 लाल, भगवा",
+        quantityLabel: "प्रमाण (क्विंटल)",
+        priceLabel: "देऊ केलेला दर (₹ / क्विंटल)",
+        estimatedTotal: "एकूण अंदाजित व्यवहार रक्कम",
+        targetDateLabel: "अपेक्षित माल पोच तारीख",
+        messageLabel: "शेतकऱ्यासाठी संदेश (ऐच्छिक)",
+        messagePlaceholder: "दर्जा अपेक्षा, उचल ठिकाण किंवा पेमेंट अटी...",
+        validationRequired: "कृपया पिकाचे नाव, योग्य प्रमाण आणि योग्य दर प्रविष्ट करा.",
+        submitOffer: "खरेदी प्रस्ताव पाठवा",
+        submitDemand: "उत्पादन मागणी पाठवा",
+        submitting: "पाठवत आहे...",
+        cancel: "रद्द करा",
+      },
+      card: {
+        quantity: "प्रमाण",
+        quintalUnit: "क्विंटल",
+        offeredPrice: "व्यापारी दर",
+        counterPrice: "शेतकरी प्रति-दर",
+        agreedPrice: "निश्चित दर",
+        dealValue: "एकूण व्यवहार रक्कम",
+        targetDelivery: "अपेक्षित तारीख",
+        buyerNote: "व्यापारी संदेश",
+        farmerNote: "शेतकरी उत्तर",
+        perQuintal: "/क्विंटल",
+        notSet: "लवचिक",
+      },
+      feedback: {
+        loadError: "बाजारपेठ माहिती लोड करता आली नाही.",
         actionError: "ही कृती पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
         retry: "पुन्हा प्रयत्न करा",
       },

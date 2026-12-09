@@ -322,3 +322,90 @@ export interface VideoRoomAccessResponse {
   scheduledTime: string | null;
   linkedCrop: LinkedCropSummary | null;
 }
+
+export type TradeRequestType = "READY_STOCK" | "PRODUCTION_DEMAND";
+
+export type TradeRequestStatus =
+  | "PENDING"
+  | "NEGOTIATING"
+  | "ACCEPTED"
+  | "REJECTED"
+  | "CANCELLED";
+
+export interface MarketplaceListingResponse {
+  cropId: string;
+  farmerId: string;
+  farmerName: string;
+  state: string;
+  district: string;
+  cropName: string;
+  variety: string | null;
+  areaAcres: number;
+  expectedYieldQuintal: number | null;
+  actualYieldQuintal: number | null;
+  expectedHarvestDate: string | null;
+  actualHarvestDate: string | null;
+  status: CropStatus;
+}
+
+export interface MarketplaceFarmerSummary {
+  farmerId: string;
+  fullName: string;
+  state: string | null;
+  district: string | null;
+  cropSpecialties: string[];
+  activeCropsCount: number;
+}
+
+export interface CreateTradeRequestPayload {
+  requestType: TradeRequestType;
+  farmerId?: string | null;
+  farmerCropId?: string | null;
+  cropName?: string | null;
+  variety?: string | null;
+  quantityQuintal: number;
+  offeredPricePerQuintal: number;
+  targetDeliveryDate?: string | null;
+  buyerMessage?: string | null;
+}
+
+export type FarmerTradeAction = "ACCEPT" | "COUNTER" | "REJECT";
+
+export interface FarmerTradeActionPayload {
+  action: FarmerTradeAction;
+  counterPricePerQuintal?: number | null;
+  farmerResponseNote?: string | null;
+}
+
+export type BuyerCounterAction = "ACCEPT_COUNTER" | "CANCEL";
+
+export interface BuyerCounterActionPayload {
+  action: BuyerCounterAction;
+}
+
+export interface TradeRequestResponse {
+  id: string;
+  requestType: TradeRequestType;
+  status: TradeRequestStatus;
+  buyerId: string;
+  buyerName: string;
+  buyerState: string | null;
+  buyerDistrict: string | null;
+  farmerId: string;
+  farmerName: string;
+  farmerState: string | null;
+  farmerDistrict: string | null;
+  farmerCropId: string | null;
+  cropName: string;
+  variety: string | null;
+  quantityQuintal: number;
+  offeredPricePerQuintal: number;
+  counterPricePerQuintal: number | null;
+  agreedPricePerQuintal: number | null;
+  estimatedDealValue: number;
+  targetDeliveryDate: string | null;
+  buyerMessage: string | null;
+  farmerResponseNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

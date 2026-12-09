@@ -1,24 +1,32 @@
 import type {
   AuthResponse,
+  BuyerCounterActionPayload,
   CompleteConsultationPayload,
   ConsultationDecisionPayload,
   ConsultationResponse,
   ConsultationStatus,
   CreateConsultationPayload,
   CreateCropPayload,
+  CreateTradeRequestPayload,
   CropAiPlanResponse,
   CropResponse,
   CropStatus,
   ExpertProfileResponse,
   ExpertSummaryResponse,
   FarmerCropsListResponse,
+  FarmerTradeActionPayload,
   LanguagePreference,
   MandiFiltersResponse,
   MandiPricesPageResponse,
   MandiSyncResponse,
   MandiTrendsResponse,
+  MarketplaceFarmerSummary,
+  MarketplaceListingResponse,
   ProblemDetail,
   Role,
+  TradeRequestResponse,
+  TradeRequestStatus,
+  TradeRequestType,
   UpdateCropPayload,
   UpdateCropStatusPayload,
   UpsertExpertProfilePayload,
@@ -393,5 +401,120 @@ export function fetchVideoRoomAccess(
   return request<VideoRoomAccessResponse>(`/api/v1/consultations/${consultationId}/room`, {
     method: "GET",
     headers: authHeaders(token),
+  });
+}
+
+export interface MarketplaceListingsQuery {
+  crop?: string;
+  state?: string;
+  district?: string;
+  status?: "GROWING" | "HARVESTED";
+}
+
+export function fetchMarketplaceListings(
+  token: string,
+  query: MarketplaceListingsQuery = {}
+): Promise<MarketplaceListingResponse[]> {
+  const params = new URLSearchParams();
+  if (query.crop) params.set("crop", query.crop);
+  if (query.state) params.set("state", query.state);
+  if (query.district) params.set("district", query.district);
+  if (query.status) params.set("status", query.status);
+  const qs = params.toString();
+  return request<MarketplaceListingResponse[]>(
+    `/api/v1/marketplace/listings${qs ? `?${qs}` : ""}`,
+    {
+      method: "GET",
+      headers: authHeaders(token),
+    }
+  );
+}
+
+export interface MarketplaceFarmersQuery {
+  state?: string;
+  district?: string;
+  search?: string;
+}
+
+export function fetchMarketplaceFarmers(
+  token: string,
+  query: MarketplaceFarmersQuery = {}
+): Promise<MarketplaceFarmerSummary[]> {
+  const params = new URLSearchParams();
+  if (query.state) params.set("state", query.state);
+  if (query.district) params.set("district", query.district);
+  if (query.search) params.set("search", query.search);
+  const qs = params.toString();
+  return request<MarketplaceFarmerSummary[]>(
+    `/api/v1/marketplace/farmers${qs ? `?${qs}` : ""}`,
+    {
+      method: "GET",
+      headers: authHeaders(token),
+    }
+  );
+}
+
+export function createTradeRequest(
+  token: string,
+  payload: CreateTradeRequestPayload
+): Promise<TradeRequestResponse> {
+  return request<TradeRequestResponse>("/api/v1/buyer/requests", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchBuyerTradeRequests(
+  token: string,
+  type?: TradeRequestType,
+  status?: TradeRequestStatus
+): Promise<TradeRequestResponse[]> {
+  const params = new URLSearchParams();
+  if (type) params.set("type", type);
+  if (status) params.set("status", status);
+  const qs = params.toString();
+  return request<TradeRequestResponse[]>(`/api/v1/buyer/requests${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function respondToTradeRequestAsBuyer(
+  token: string,
+  requestId: string,
+  payload: BuyerCounterActionPayload
+): Promise<TradeRequestResponse> {
+  return request<TradeRequestResponse>(`/api/v1/buyer/requests/${requestId}/respond`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchFarmerTradeRequests(
+  token: string,
+  type?: TradeRequestType,
+  status?: TradeRequestStatus
+): Promise<TradeRequestResponse[]> {
+  const params = new URLSearchParams();
+  if (type) params.set("type", type);
+  if (status) params.set("status", status);
+  const qs = params.toString();
+  return request<TradeRequestResponse[]>(`/api/v1/farmer/requests${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function decideTradeRequestAsFarmer(
+  token: string,
+  requestId: string,
+  payload: FarmerTradeActionPayload
+): Promise<TradeRequestResponse> {
+  return request<TradeRequestResponse>(`/api/v1/farmer/requests/${requestId}/decision`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
   });
 }

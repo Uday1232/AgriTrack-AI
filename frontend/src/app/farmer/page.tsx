@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  Handshake,
   IndianRupee,
   Layers,
   MapPin,
@@ -264,6 +265,13 @@ export default function FarmerDashboardPage() {
             >
               <Stethoscope className="h-4 w-4" />
               {t.consultations.askExpertCta}
+            </Link>
+            <Link
+              href="/farmer/requests"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#D97706] shadow-xs transition hover:bg-amber-50"
+            >
+              <Handshake className="h-4 w-4" />
+              {t.marketplace.buyerOffersBtn}
             </Link>
             <button
               type="button"
