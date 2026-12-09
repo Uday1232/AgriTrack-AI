@@ -1,4 +1,5 @@
 import type {
+  ConsultationStatus,
   CropStatus,
   LanguagePreference,
   PriceTrendDirection,
@@ -14,6 +15,9 @@ export interface Dictionary {
     logout: string;
     dashboard: string;
     liveMandi: string;
+    myCrops: string;
+    expertGuidance: string;
+    expertDesk: string;
   };
   landing: {
     heroTitle: string;
@@ -262,6 +266,134 @@ export interface Dictionary {
       retry: string;
     };
   };
+  consultations: {
+    statuses: Record<ConsultationStatus, string>;
+    askExpertCta: string;
+    joinVideoCall: string;
+    preferredTime: string;
+    scheduledTime: string;
+    linkedCrop: string;
+    adviceNotes: string;
+    recommendedActions: string;
+    notSpecified: string;
+    expertPortal: {
+      title: string;
+      subtitle: string;
+      tabs: {
+        requests: string;
+        profile: string;
+      };
+      filters: {
+        all: string;
+        REQUESTED: string;
+        APPROVED: string;
+        COMPLETED: string;
+        REJECTED: string;
+      };
+      actions: {
+        approveAndSchedule: string;
+        reject: string;
+        completeAndSave: string;
+      };
+      decisionModal: {
+        title: string;
+        subtitle: string;
+        scheduledTimeLabel: string;
+        confirmApprove: string;
+        confirming: string;
+        cancel: string;
+      };
+      adviceModal: {
+        title: string;
+        subtitle: string;
+        adviceNotesLabel: string;
+        adviceNotesPlaceholder: string;
+        recommendedActionsLabel: string;
+        recommendedActionsPlaceholder: string;
+        adviceRequired: string;
+        confirmSave: string;
+        saving: string;
+        cancel: string;
+      };
+      profileForm: {
+        title: string;
+        subtitle: string;
+        createNotice: string;
+        qualification: string;
+        qualificationPlaceholder: string;
+        specialization: string;
+        specializationPlaceholder: string;
+        experienceYears: string;
+        languagesSpoken: string;
+        languagesPlaceholder: string;
+        consultationFee: string;
+        bio: string;
+        bioPlaceholder: string;
+        availableSlots: string;
+        availableSlotsHelp: string;
+        availableSlotsPlaceholder: string;
+        acceptingRequests: string;
+        saveProfile: string;
+        saving: string;
+        savedSuccess: string;
+      };
+      emptyTitle: string;
+      emptyDescription: string;
+    };
+    farmerGuidance: {
+      title: string;
+      subtitle: string;
+      tabs: {
+        findExperts: string;
+        myConsultations: string;
+      };
+      searchPlaceholder: string;
+      allSpecializations: string;
+      experienceYearsUnit: string;
+      freeLabel: string;
+      availableSlotsLabel: string;
+      requestGuidanceCta: string;
+      cancelRequest: string;
+      bookingModal: {
+        title: string;
+        subtitle: string;
+        cropLabel: string;
+        noCropOption: string;
+        issueTitleLabel: string;
+        issueTitlePlaceholder: string;
+        issueDescriptionLabel: string;
+        issueDescriptionPlaceholder: string;
+        imageUrlLabel: string;
+        imageUrlPlaceholder: string;
+        preferredTimeLabel: string;
+        submit: string;
+        submitting: string;
+        cancel: string;
+        validationRequired: string;
+      };
+      emptyExperts: string;
+      emptyConsultations: string;
+      emptyConsultationsDesc: string;
+      bookedSuccess: string;
+    };
+    videoCall: {
+      backToWorkspace: string;
+      title: string;
+      openInNewTab: string;
+      endAndSaveAdvice: string;
+      issueContextTitle: string;
+      participantLabel: string;
+      noCropLinked: string;
+      unavailableTitle: string;
+      unavailableDesc: string;
+      adviceSavedSuccess: string;
+    };
+    feedback: {
+      loadError: string;
+      actionError: string;
+      retry: string;
+    };
+  };
 }
 
 export const dictionaries: Record<LanguagePreference, Dictionary> = {
@@ -274,6 +406,9 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       logout: "Sign Out",
       dashboard: "Dashboard",
       liveMandi: "Live Mandi Rates",
+      myCrops: "My Crops",
+      expertGuidance: "Expert Guidance",
+      expertDesk: "Expert Desk",
     },
     landing: {
       heroTitle: "Empowering Indian Farmers, Experts & Buyers in One Trusted Network",
@@ -575,6 +710,140 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         retry: "Retry",
       },
     },
+    consultations: {
+      statuses: {
+        REQUESTED: "Requested",
+        APPROVED: "Approved",
+        COMPLETED: "Completed",
+        REJECTED: "Rejected",
+        CANCELLED: "Cancelled",
+      },
+      askExpertCta: "Ask an Expert",
+      joinVideoCall: "Join Video Call",
+      preferredTime: "Preferred Slot",
+      scheduledTime: "Scheduled Call",
+      linkedCrop: "Linked Crop",
+      adviceNotes: "Digital Advice Note",
+      recommendedActions: "Recommended Actions",
+      notSpecified: "Not specified",
+      expertPortal: {
+        title: "Agricultural Expert Desk",
+        subtitle: "Review farmer crop questions, conduct video consultations, and record digital advice.",
+        tabs: {
+          requests: "Consultation Requests",
+          profile: "My Expert Profile",
+        },
+        filters: {
+          all: "All",
+          REQUESTED: "Requested",
+          APPROVED: "Approved",
+          COMPLETED: "Completed",
+          REJECTED: "Rejected",
+        },
+        actions: {
+          approveAndSchedule: "Approve & Schedule",
+          reject: "Reject",
+          completeAndSave: "Complete & Save Advice",
+        },
+        decisionModal: {
+          title: "Approve & Schedule Consultation",
+          subtitle: "Confirm the call date and time to generate a secure video room.",
+          scheduledTimeLabel: "Scheduled Date & Time",
+          confirmApprove: "Confirm & Create Video Room",
+          confirming: "Approving...",
+          cancel: "Cancel",
+        },
+        adviceModal: {
+          title: "Complete & Save Advice Note",
+          subtitle: "Summarize your diagnosis and next steps for the farmer's record.",
+          adviceNotesLabel: "Diagnosis & Advice Notes",
+          adviceNotesPlaceholder: "e.g. Early purple blotch confirmed. Pause overhead irrigation for 3 days...",
+          recommendedActionsLabel: "Recommended Actions (Optional)",
+          recommendedActionsPlaceholder: "e.g. Spray Mancozeb 2g/L in evening; inspect again after 7 days.",
+          adviceRequired: "Please enter advice notes before completing.",
+          confirmSave: "Save Advice & Complete",
+          saving: "Saving...",
+          cancel: "Cancel",
+        },
+        profileForm: {
+          title: "Expert Profile & Availability",
+          subtitle: "Keep your credentials and consultation availability visible to farmers.",
+          createNotice: "Complete your profile below so farmers can discover you and send requests.",
+          qualification: "Qualification",
+          qualificationPlaceholder: "e.g. M.Sc. Agronomy, B.Sc. Agriculture",
+          specialization: "Specialization",
+          specializationPlaceholder: "e.g. Horticulture, Cotton, Soil & Fertilizer",
+          experienceYears: "Experience (Years)",
+          languagesSpoken: "Languages Spoken",
+          languagesPlaceholder: "e.g. English, Marathi, Hindi",
+          consultationFee: "Consultation Fee (₹)",
+          bio: "Short Bio",
+          bioPlaceholder: "Describe your crop advisory experience and regions served...",
+          availableSlots: "Available Time Slots",
+          availableSlotsHelp: "Enter comma-separated slots (e.g. 10:00 AM - 12:00 PM, 04:00 PM - 06:00 PM)",
+          availableSlotsPlaceholder: "10:00 AM - 12:00 PM, 04:00 PM - 06:00 PM",
+          acceptingRequests: "Accepting new consultation requests",
+          saveProfile: "Save Expert Profile",
+          saving: "Saving...",
+          savedSuccess: "Expert profile saved.",
+        },
+        emptyTitle: "No consultation requests here yet",
+        emptyDescription: "New farmer guidance requests matching this filter will appear here.",
+      },
+      farmerGuidance: {
+        title: "Expert Guidance & Video Consultations",
+        subtitle: "Connect with verified agricultural specialists and get crop-specific advice.",
+        tabs: {
+          findExperts: "Find Experts",
+          myConsultations: "My Consultations",
+        },
+        searchPlaceholder: "Search by expert name, specialization, language, or district...",
+        allSpecializations: "All Specializations",
+        experienceYearsUnit: "yrs exp",
+        freeLabel: "Free",
+        availableSlotsLabel: "Slots",
+        requestGuidanceCta: "Request Guidance",
+        cancelRequest: "Cancel Request",
+        bookingModal: {
+          title: "Request Expert Guidance",
+          subtitle: "Share your crop issue so the specialist can review context before the call.",
+          cropLabel: "Link Registered Crop (Optional)",
+          noCropOption: "General query (no specific crop)",
+          issueTitleLabel: "Issue Summary",
+          issueTitlePlaceholder: "e.g. Yellow spots on onion leaves after fog",
+          issueDescriptionLabel: "Detailed Description",
+          issueDescriptionPlaceholder: "Describe symptoms, recent sprays/fertilizers, and affected area...",
+          imageUrlLabel: "Crop Photo URL (Optional)",
+          imageUrlPlaceholder: "https://...",
+          preferredTimeLabel: "Preferred Call Date & Time",
+          submit: "Send Guidance Request",
+          submitting: "Sending...",
+          cancel: "Cancel",
+          validationRequired: "Please enter both an issue summary and description.",
+        },
+        emptyExperts: "No experts match your search right now.",
+        emptyConsultations: "No consultations booked yet",
+        emptyConsultationsDesc: "Browse verified agricultural experts to request your first guidance call.",
+        bookedSuccess: "Guidance request sent! You can track approval under My Consultations.",
+      },
+      videoCall: {
+        backToWorkspace: "Back to Consultations",
+        title: "Live Expert Video Consultation",
+        openInNewTab: "Open Call in New Tab",
+        endAndSaveAdvice: "End & Save Advice Note",
+        issueContextTitle: "Consultation & Crop Context",
+        participantLabel: "Joined as",
+        noCropLinked: "No crop record linked to this consultation.",
+        unavailableTitle: "Video room is not active",
+        unavailableDesc: "Video calls are available only while a consultation is in Approved status.",
+        adviceSavedSuccess: "Advice note saved and consultation completed.",
+      },
+      feedback: {
+        loadError: "Could not load consultation details.",
+        actionError: "Could not complete this action. Please try again.",
+        retry: "Retry",
+      },
+    },
   },
   MR: {
     brand: "AgriTrack AI",
@@ -585,6 +854,9 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       logout: "बाहेर पडा",
       dashboard: "डॅशबोर्ड",
       liveMandi: "लाईव्ह बाजारभाव",
+      myCrops: "माझी पिके",
+      expertGuidance: "तज्ज्ञ मार्गदर्शन",
+      expertDesk: "तज्ज्ञ केंद्र",
     },
     landing: {
       heroTitle: "शेतकरी, कृषी तज्ज्ञ आणि व्यापारी एकाच विश्वासार्ह मंचावर",
@@ -883,6 +1155,140 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       feedback: {
         loadError: "सध्या पिकाची माहिती लोड करता आली नाही.",
         generateError: "AI नियोजन तयार करता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+        retry: "पुन्हा प्रयत्न करा",
+      },
+    },
+    consultations: {
+      statuses: {
+        REQUESTED: "विनंती पाठवली",
+        APPROVED: "मंजूर",
+        COMPLETED: "पूर्ण झाले",
+        REJECTED: "नाकारले",
+        CANCELLED: "रद्द केले",
+      },
+      askExpertCta: "तज्ज्ञांना विचारा",
+      joinVideoCall: "व्हिडिओ कॉलमध्ये सामील व्हा",
+      preferredTime: "पसंतीची वेळ",
+      scheduledTime: "निश्चित केलेली वेळ",
+      linkedCrop: "जोडलेले पीक",
+      adviceNotes: "तज्ज्ञांचा डिजिटल सल्ला",
+      recommendedActions: "शिफारस केलेली कार्यवाही",
+      notSpecified: "नमूद नाही",
+      expertPortal: {
+        title: "कृषी तज्ज्ञ सल्लामसलत केंद्र",
+        subtitle: "शेतकऱ्यांच्या पीक प्रश्नांचे परीक्षण करा, व्हिडिओ कॉल घ्या आणि डिजिटल सल्ला जतन करा.",
+        tabs: {
+          requests: "सल्लामसलत विनंत्या",
+          profile: "माझे तज्ज्ञ प्रोफाइल",
+        },
+        filters: {
+          all: "सर्व",
+          REQUESTED: "नवीन विनंत्या",
+          APPROVED: "मंजूर",
+          COMPLETED: "पूर्ण",
+          REJECTED: "नाकारलेल्या",
+        },
+        actions: {
+          approveAndSchedule: "मंजूर करा व वेळ ठरवा",
+          reject: "नाकारा",
+          completeAndSave: "पूर्ण करा व सल्ला जतन करा",
+        },
+        decisionModal: {
+          title: "सल्लामसलत मंजूर करा व वेळ ठरवा",
+          subtitle: "सुरक्षित व्हिडिओ कॉल रूम तयार करण्यासाठी कॉलची तारीख व वेळ निश्चित करा.",
+          scheduledTimeLabel: "कॉलची तारीख व वेळ",
+          confirmApprove: "मंजूर करा व व्हिडिओ रूम तयार करा",
+          confirming: "मंजूर करत आहे...",
+          cancel: "रद्द करा",
+        },
+        adviceModal: {
+          title: "सल्लामसलत पूर्ण करा व सल्ला जतन करा",
+          subtitle: "शेतकऱ्याच्या नोंदीसाठी तुमचे निदान आणि पुढील उपाय लिहा.",
+          adviceNotesLabel: "निदान व सल्ला नोंदी",
+          adviceNotesPlaceholder: "उदा. सुरुवातीचा करपा रोग आढळला आहे. ३ दिवस वरून पाणी देणे थांबवा...",
+          recommendedActionsLabel: "शिफारस केलेली उपाययोजना (ऐच्छिक)",
+          recommendedActionsPlaceholder: "उदा. संध्याकाळी मॅन्कोझेब २ ग्रॅम/लिटर फवारणी करा...",
+          adviceRequired: "कृपया पूर्ण करण्यापूर्वी सल्ला नोंदी भरा.",
+          confirmSave: "सल्ला जतन करा व पूर्ण करा",
+          saving: "जतन करत आहे...",
+          cancel: "रद्द करा",
+        },
+        profileForm: {
+          title: "तज्ज्ञ प्रोफाइल व उपलब्धता",
+          subtitle: "शेतकऱ्यांना शोधता यावे यासाठी तुमची शैक्षणिक माहिती आणि उपलब्ध वेळ अद्ययावत ठेवा.",
+          createNotice: "शेतकऱ्यांकडून विनंत्या मिळवण्यासाठी खालील तुमचे तज्ज्ञ प्रोफाइल पूर्ण करा.",
+          qualification: "शैक्षणिक पात्रता",
+          qualificationPlaceholder: "उदा. M.Sc. कृषी, B.Sc. कृषी",
+          specialization: "विशेषज्ञता",
+          specializationPlaceholder: "उदा. फलोत्पादन, कापूस, मृदा व खत व्यवस्थापन",
+          experienceYears: "अनुभव (वर्षे)",
+          languagesSpoken: "बोलल्या जाणाऱ्या भाषा",
+          languagesPlaceholder: "उदा. मराठी, हिंदी, इंग्रजी",
+          consultationFee: "सल्ला शुल्क (₹)",
+          bio: "थोडक्यात परिचय",
+          bioPlaceholder: "तुमचा शेती मार्गदर्शन अनुभव आणि कार्यक्षेत्र लिहा...",
+          availableSlots: "उपलब्ध वेळा",
+          availableSlotsHelp: "स्वल्पविरामाने वेळा लिहा (उदा. 10:00 AM - 12:00 PM, 04:00 PM - 06:00 PM)",
+          availableSlotsPlaceholder: "10:00 AM - 12:00 PM, 04:00 PM - 06:00 PM",
+          acceptingRequests: "नवीन सल्लामसलत विनंत्या स्वीकारत आहे",
+          saveProfile: "प्रोफाइल जतन करा",
+          saving: "जतन करत आहे...",
+          savedSuccess: "तज्ज्ञ प्रोफाइल यशस्वीरित्या जतन झाले.",
+        },
+        emptyTitle: "सध्या येथे कोणतीही विनंती नाही",
+        emptyDescription: "या टप्प्यातील शेतकऱ्यांच्या नवीन विनंत्या येथे दिसतील.",
+      },
+      farmerGuidance: {
+        title: "कृषी तज्ज्ञ मार्गदर्शन व व्हिडिओ सल्ला",
+        subtitle: "सत्यापित कृषी तज्ज्ञांशी संपर्क साधा आणि तुमच्या पिकासाठी थेट सल्ला मिळवा.",
+        tabs: {
+          findExperts: "तज्ज्ञ शोधा",
+          myConsultations: "माझ्या सल्लामसलती",
+        },
+        searchPlaceholder: "तज्ज्ञांचे नाव, विषय, भाषा किंवा जिल्हा शोधा...",
+        allSpecializations: "सर्व विषय",
+        experienceYearsUnit: "वर्षे अनुभव",
+        freeLabel: "मोफत",
+        availableSlotsLabel: "वेळा",
+        requestGuidanceCta: "मार्गदर्शन विनंती पाठवा",
+        cancelRequest: "विनंती रद्द करा",
+        bookingModal: {
+          title: "तज्ज्ञ मार्गदर्शनाची विनंती करा",
+          subtitle: "कॉलपूर्वी तज्ज्ञांना संपूर्ण माहिती मिळावी म्हणून तुमच्या पिकाची समस्या लिहा.",
+          cropLabel: "नोंदवलेले पीक जोडा (ऐच्छिक)",
+          noCropOption: "सर्वसाधारण प्रश्न (विशिष्ट पीक नाही)",
+          issueTitleLabel: "समस्येचा विषय",
+          issueTitlePlaceholder: "उदा. धुक्यानंतर कांद्याच्या पानांवर पिवळे डाग",
+          issueDescriptionLabel: "सविस्तर माहिती",
+          issueDescriptionPlaceholder: "लक्षणे, अलीकडील फवारणी/खते आणि बाधित क्षेत्राची माहिती लिहा...",
+          imageUrlLabel: "पिकाचा फोटो URL (ऐच्छिक)",
+          imageUrlPlaceholder: "https://...",
+          preferredTimeLabel: "पसंतीची तारीख व वेळ",
+          submit: "विनंती पाठवा",
+          submitting: "पाठवत आहे...",
+          cancel: "रद्द करा",
+          validationRequired: "कृपया समस्येचा विषय आणि सविस्तर माहिती भरा.",
+        },
+        emptyExperts: "तुमच्या शोधाशी जुळणारे तज्ज्ञ सध्या उपलब्ध नाहीत.",
+        emptyConsultations: "अद्याप कोणतीही सल्लामसलत नोंदवलेली नाही",
+        emptyConsultationsDesc: "तुमचा पहिला व्हिडिओ सल्ला बुक करण्यासाठी वरील तज्ज्ञांमधून निवडा.",
+        bookedSuccess: "विनंती पाठवली आहे! मंजुरीची स्थिती 'माझ्या सल्लामसलती' मध्ये पहा.",
+      },
+      videoCall: {
+        backToWorkspace: "सल्लामसलतींकडे परत जा",
+        title: "थेट तज्ज्ञ व्हिडिओ सल्लामसलत",
+        openInNewTab: "नवीन टॅबमध्ये कॉल उघडा",
+        endAndSaveAdvice: "कॉल संपवा व सल्ला जतन करा",
+        issueContextTitle: "समस्या व पिकाचा संदर्भ",
+        participantLabel: "सहभागी",
+        noCropLinked: "या सल्लामसलतीशी कोणतेही पीक जोडलेले नाही.",
+        unavailableTitle: "व्हिडिओ रूम सक्रिय नाही",
+        unavailableDesc: "केवळ मंजूर (Approved) झालेल्या सल्लामसलतीसाठीच व्हिडिओ कॉल उपलब्ध असतो.",
+        adviceSavedSuccess: "सल्ला नोंदी जतन झाल्या आणि सल्लामसलत पूर्ण झाली.",
+      },
+      feedback: {
+        loadError: "सल्लामसलत माहिती लोड करता आली नाही.",
+        actionError: "ही कृती पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
         retry: "पुन्हा प्रयत्न करा",
       },
     },

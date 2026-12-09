@@ -1,9 +1,16 @@
 import type {
   AuthResponse,
+  CompleteConsultationPayload,
+  ConsultationDecisionPayload,
+  ConsultationResponse,
+  ConsultationStatus,
+  CreateConsultationPayload,
   CreateCropPayload,
   CropAiPlanResponse,
   CropResponse,
   CropStatus,
+  ExpertProfileResponse,
+  ExpertSummaryResponse,
   FarmerCropsListResponse,
   LanguagePreference,
   MandiFiltersResponse,
@@ -14,7 +21,9 @@ import type {
   Role,
   UpdateCropPayload,
   UpdateCropStatusPayload,
+  UpsertExpertProfilePayload,
   UserSummary,
+  VideoRoomAccessResponse,
 } from "./types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
@@ -263,6 +272,125 @@ export function fetchCropAiPlanHistory(
   cropId: string
 ): Promise<CropAiPlanResponse[]> {
   return request<CropAiPlanResponse[]>(`/api/v1/farmer/crops/${cropId}/ai-plans`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchExpertsDirectory(
+  token: string,
+  specialization?: string,
+  search?: string
+): Promise<ExpertSummaryResponse[]> {
+  const params = new URLSearchParams();
+  if (specialization) params.set("specialization", specialization);
+  if (search) params.set("search", search);
+  const qs = params.toString();
+  return request<ExpertSummaryResponse[]>(`/api/v1/experts${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchMyExpertProfile(token: string): Promise<ExpertProfileResponse> {
+  return request<ExpertProfileResponse>("/api/v1/expert/profile", {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function upsertMyExpertProfile(
+  token: string,
+  payload: UpsertExpertProfilePayload
+): Promise<ExpertProfileResponse> {
+  return request<ExpertProfileResponse>("/api/v1/expert/profile", {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createConsultation(
+  token: string,
+  payload: CreateConsultationPayload
+): Promise<ConsultationResponse> {
+  return request<ConsultationResponse>("/api/v1/farmer/consultations", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchFarmerConsultations(
+  token: string,
+  status?: ConsultationStatus
+): Promise<ConsultationResponse[]> {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  return request<ConsultationResponse[]>(`/api/v1/farmer/consultations${qs}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function cancelConsultation(
+  token: string,
+  consultationId: string
+): Promise<ConsultationResponse> {
+  return request<ConsultationResponse>(
+    `/api/v1/farmer/consultations/${consultationId}/cancel`,
+    {
+      method: "PATCH",
+      headers: authHeaders(token),
+    }
+  );
+}
+
+export function fetchExpertConsultations(
+  token: string,
+  status?: ConsultationStatus
+): Promise<ConsultationResponse[]> {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  return request<ConsultationResponse[]>(`/api/v1/expert/consultations${qs}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function decideConsultation(
+  token: string,
+  consultationId: string,
+  payload: ConsultationDecisionPayload
+): Promise<ConsultationResponse> {
+  return request<ConsultationResponse>(
+    `/api/v1/expert/consultations/${consultationId}/decision`,
+    {
+      method: "PATCH",
+      headers: authHeaders(token),
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function completeConsultation(
+  token: string,
+  consultationId: string,
+  payload: CompleteConsultationPayload
+): Promise<ConsultationResponse> {
+  return request<ConsultationResponse>(
+    `/api/v1/expert/consultations/${consultationId}/complete`,
+    {
+      method: "PATCH",
+      headers: authHeaders(token),
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function fetchVideoRoomAccess(
+  token: string,
+  consultationId: string
+): Promise<VideoRoomAccessResponse> {
+  return request<VideoRoomAccessResponse>(`/api/v1/consultations/${consultationId}/room`, {
     method: "GET",
     headers: authHeaders(token),
   });

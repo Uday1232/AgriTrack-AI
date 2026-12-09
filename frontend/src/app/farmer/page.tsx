@@ -10,6 +10,7 @@ import {
   MapPin,
   Plus,
   Sprout,
+  Stethoscope,
   TrendingUp,
   Wheat,
 } from "lucide-react";
@@ -256,6 +257,13 @@ export default function FarmerDashboardPage() {
             >
               <TrendingUp className="h-4 w-4" />
               {t.nav.liveMandi}
+            </Link>
+            <Link
+              href="/farmer/consultations"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-[#15803D] shadow-xs transition hover:bg-emerald-100"
+            >
+              <Stethoscope className="h-4 w-4" />
+              {t.consultations.askExpertCta}
             </Link>
             <button
               type="button"

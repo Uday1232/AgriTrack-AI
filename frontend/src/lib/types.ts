@@ -202,3 +202,123 @@ export interface CropAiPlanResponse {
   marketContextSummary: string | null;
   generatedAt: string;
 }
+
+export type ConsultationStatus =
+  | "REQUESTED"
+  | "APPROVED"
+  | "COMPLETED"
+  | "REJECTED"
+  | "CANCELLED";
+
+export interface ExpertSummaryResponse {
+  userId: string;
+  profileId: string;
+  fullName: string;
+  state: string | null;
+  district: string | null;
+  specialization: string;
+  qualification: string;
+  experienceYears: number;
+  languagesSpoken: string;
+  bio: string | null;
+  availableSlots: string[];
+  isAcceptingRequests: boolean;
+  verified: boolean;
+  consultationFee: number;
+}
+
+export interface ExpertProfileResponse {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  state: string | null;
+  district: string | null;
+  specialization: string;
+  qualification: string;
+  experienceYears: number;
+  languagesSpoken: string;
+  bio: string | null;
+  availableSlots: string[];
+  isAcceptingRequests: boolean;
+  verified: boolean;
+  consultationFee: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpsertExpertProfilePayload {
+  specialization: string;
+  qualification: string;
+  experienceYears: number;
+  languagesSpoken: string;
+  bio?: string | null;
+  availableSlots?: string[];
+  isAcceptingRequests?: boolean;
+  consultationFee?: number;
+}
+
+export interface CreateConsultationPayload {
+  expertId: string;
+  farmerCropId?: string | null;
+  issueTitle: string;
+  issueDescription: string;
+  cropImageUrl?: string | null;
+  preferredTime?: string | null;
+}
+
+export interface ConsultationDecisionPayload {
+  decision: "APPROVED" | "REJECTED";
+  scheduledTime?: string | null;
+}
+
+export interface CompleteConsultationPayload {
+  adviceNotes: string;
+  recommendedActions?: string | null;
+}
+
+export interface LinkedCropSummary {
+  id: string;
+  cropName: string;
+  variety: string | null;
+  areaAcres: number;
+  sowingDate: string | null;
+  status: CropStatus;
+  state: string;
+  district: string;
+}
+
+export interface ConsultationResponse {
+  id: string;
+  farmerId: string;
+  farmerName: string;
+  farmerState: string | null;
+  farmerDistrict: string | null;
+  expertId: string;
+  expertName: string;
+  expertSpecialization: string | null;
+  farmerCropId: string | null;
+  linkedCrop: LinkedCropSummary | null;
+  issueTitle: string;
+  issueDescription: string;
+  cropImageUrl: string | null;
+  preferredTime: string | null;
+  scheduledTime: string | null;
+  status: ConsultationStatus;
+  videoRoomId: string | null;
+  adviceNotes: string | null;
+  recommendedActions: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VideoRoomAccessResponse {
+  consultationId: string;
+  videoRoomId: string;
+  jitsiDomain: string;
+  participantDisplayName: string;
+  participantRole: "FARMER" | "EXPERT";
+  issueTitle: string;
+  scheduledTime: string | null;
+  linkedCrop: LinkedCropSummary | null;
+}
