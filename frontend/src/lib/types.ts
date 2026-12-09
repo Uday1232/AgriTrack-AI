@@ -172,3 +172,33 @@ export interface MandiSyncResponse {
   syncedAt: string | null;
   message: string;
 }
+
+export type AiGenerationSource = "GEMINI" | "FALLBACK";
+
+export type PriceTrendDirection = "RISING" | "STABLE" | "FALLING";
+
+export interface CropScheduleMilestone {
+  stage: string;
+  timeframe: string;
+  action: string;
+}
+
+export interface CropAiPlanResponse {
+  id: string;
+  cropId: string;
+  language: LanguagePreference;
+  modelName: string;
+  generationSource: AiGenerationSource;
+  predictedMinPrice: number;
+  predictedMaxPrice: number;
+  predictedModalPrice: number;
+  priceTrendDirection: PriceTrendDirection;
+  bestSellingWindow: string;
+  estimatedRevenue: number;
+  estimatedNetProfit: number;
+  advisorySummary: string;
+  schedule: CropScheduleMilestone[];
+  riskAlerts: string[];
+  marketContextSummary: string | null;
+  generatedAt: string;
+}

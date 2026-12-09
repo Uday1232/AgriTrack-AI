@@ -1,6 +1,7 @@
 import type {
   AuthResponse,
   CreateCropPayload,
+  CropAiPlanResponse,
   CropResponse,
   CropStatus,
   FarmerCropsListResponse,
@@ -110,6 +111,16 @@ export function fetchFarmerCrops(
   });
 }
 
+export function fetchFarmerCropById(
+  token: string,
+  cropId: string
+): Promise<CropResponse> {
+  return request<CropResponse>(`/api/v1/farmer/crops/${cropId}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
 export function createFarmerCrop(
   token: string,
   payload: CreateCropPayload
@@ -214,6 +225,45 @@ export function syncMandiPrices(
   const qs = params.toString();
   return request<MandiSyncResponse>(`/api/v1/mandi/sync${qs ? `?${qs}` : ""}`, {
     method: "POST",
+    headers: authHeaders(token),
+  });
+}
+
+export function generateCropAiPlan(
+  token: string,
+  cropId: string,
+  lang: LanguagePreference,
+  force = false
+): Promise<CropAiPlanResponse> {
+  const params = new URLSearchParams({
+    lang,
+    force: String(force),
+  });
+  return request<CropAiPlanResponse>(
+    `/api/v1/farmer/crops/${cropId}/ai-plan?${params.toString()}`,
+    {
+      method: "POST",
+      headers: authHeaders(token),
+    }
+  );
+}
+
+export function fetchLatestCropAiPlan(
+  token: string,
+  cropId: string
+): Promise<CropAiPlanResponse> {
+  return request<CropAiPlanResponse>(`/api/v1/farmer/crops/${cropId}/ai-plan`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchCropAiPlanHistory(
+  token: string,
+  cropId: string
+): Promise<CropAiPlanResponse[]> {
+  return request<CropAiPlanResponse[]>(`/api/v1/farmer/crops/${cropId}/ai-plans`, {
+    method: "GET",
     headers: authHeaders(token),
   });
 }

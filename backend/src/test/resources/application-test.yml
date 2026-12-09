@@ -4,3 +4,6 @@ app:
     sync:
       enabled: false
       cooldown-seconds: 0
+  ai:
+    gemini:
+      api-key: ""

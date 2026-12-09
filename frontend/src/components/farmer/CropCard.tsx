@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   Calendar,
   MapPin,
   Pencil,
+  Sparkles,
   Sprout,
   Trash2,
 } from "lucide-react";
@@ -244,6 +246,14 @@ export function CropCard({
                 <Pencil className="h-3.5 w-3.5" />
                 {c.edit}
               </button>
+
+              <Link
+                href={`/farmer/crops/${crop.id}/plan`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-[#15803D] transition hover:bg-emerald-100"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                {c.aiPlan}
+              </Link>
 
               {crop.status === "PLANNED" && (
                 <button

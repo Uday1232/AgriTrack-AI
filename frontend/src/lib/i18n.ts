@@ -1,4 +1,9 @@
-import type { CropStatus, LanguagePreference, Role } from "./types";
+import type {
+  CropStatus,
+  LanguagePreference,
+  PriceTrendDirection,
+  Role,
+} from "./types";
 
 export interface Dictionary {
   brand: string;
@@ -80,6 +85,7 @@ export interface Dictionary {
       breakEven: string;
       pendingActuals: string;
       edit: string;
+      aiPlan: string;
       markGrowing: string;
       recordHarvest: string;
       delete: string;
@@ -209,6 +215,50 @@ export interface Dictionary {
     };
     feedback: {
       loadError: string;
+      retry: string;
+    };
+  };
+  aiPlan: {
+    backToCrops: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    planLanguageLabel: string;
+    generateCta: string;
+    regenerateCta: string;
+    generating: string;
+    historyLabel: string;
+    sowingToHarvest: string;
+    forecast: {
+      title: string;
+      minPrice: string;
+      modalPrice: string;
+      maxPrice: string;
+      perQuintal: string;
+      trendLabel: string;
+      trends: Record<PriceTrendDirection, string>;
+      bestSellingWindow: string;
+      estimatedRevenue: string;
+      projectedNetProfit: string;
+      projectedNetLoss: string;
+      marketContext: string;
+      advisoryTitle: string;
+    };
+    schedule: {
+      title: string;
+      subtitle: string;
+    };
+    alerts: {
+      title: string;
+      subtitle: string;
+    };
+    empty: {
+      title: string;
+      description: string;
+      cta: string;
+    };
+    feedback: {
+      loadError: string;
+      generateError: string;
       retry: string;
     };
   };
@@ -343,6 +393,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         breakEven: "Break-even",
         pendingActuals: "Pending actuals",
         edit: "Edit",
+        aiPlan: "AI Plan & Forecast",
         markGrowing: "Mark Growing",
         recordHarvest: "Record Harvest",
         delete: "Delete",
@@ -475,6 +526,55 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         retry: "Retry",
       },
     },
+    aiPlan: {
+      backToCrops: "Back to My Crops",
+      pageTitle: "AI Crop Plan & Harvest Forecast",
+      pageSubtitle: "Stage-wise agronomy roadmap and projected profit grounded in live APMC price history.",
+      planLanguageLabel: "Plan Language",
+      generateCta: "Generate AI Plan",
+      regenerateCta: "Regenerate Plan",
+      generating: "Building your crop plan...",
+      historyLabel: "Saved Versions",
+      sowingToHarvest: "Timeline",
+      forecast: {
+        title: "Harvest Price Forecast & Profit Outlook",
+        minPrice: "Expected Min",
+        modalPrice: "Expected Modal",
+        maxPrice: "Expected Max",
+        perQuintal: "₹ / Quintal",
+        trendLabel: "Market Trend",
+        trends: {
+          RISING: "Rising",
+          STABLE: "Stable",
+          FALLING: "Falling",
+        },
+        bestSellingWindow: "Best Selling Window",
+        estimatedRevenue: "Estimated Gross Revenue",
+        projectedNetProfit: "Projected Net Profit",
+        projectedNetLoss: "Projected Net Loss",
+        marketContext: "Mandi Data Grounding",
+        advisoryTitle: "Agronomic Advisory Summary",
+      },
+      schedule: {
+        title: "Stage-by-Stage Crop Schedule",
+        subtitle: "Key milestones for irrigation, nutrition, pest watch, and harvest prep.",
+      },
+      alerts: {
+        title: "Risk & Market Alerts",
+        subtitle: "Watchouts to protect yield quality and selling price.",
+      },
+      empty: {
+        title: "No AI crop plan generated yet",
+        description:
+          "Generate a personalized English or Marathi action plan with mandi-backed price bands and profit projections.",
+        cta: "Generate AI Plan",
+      },
+      feedback: {
+        loadError: "Could not load crop details right now.",
+        generateError: "Could not generate the AI plan. Please try again.",
+        retry: "Retry",
+      },
+    },
   },
   MR: {
     brand: "AgriTrack AI",
@@ -604,6 +704,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         breakEven: "ना नफा ना तोटा",
         pendingActuals: "प्रत्यक्ष नोंदी प्रलंबित",
         edit: "संपादित करा",
+        aiPlan: "AI नियोजन व भाव अंदाज",
         markGrowing: "वाढीस सुरुवात नोंदवा",
         recordHarvest: "काढणी नोंदवा",
         delete: "हटवा",
@@ -733,6 +834,55 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       },
       feedback: {
         loadError: "सध्या मंडी दर लोड करता आले नाहीत.",
+        retry: "पुन्हा प्रयत्न करा",
+      },
+    },
+    aiPlan: {
+      backToCrops: "माझ्या पिकांकडे परत जा",
+      pageTitle: "AI पीक नियोजन व भाव अंदाज",
+      pageSubtitle: "मंडी दरांच्या इतिहासावर आधारित टप्प्याटप्प्याने शेती मार्गदर्शन आणि अपेक्षित नफा अंदाज.",
+      planLanguageLabel: "नियोजन भाषा",
+      generateCta: "AI नियोजन तयार करा",
+      regenerateCta: "नियोजन पुन्हा तयार करा",
+      generating: "तुमचे पीक नियोजन तयार होत आहे...",
+      historyLabel: "जतन केलेले नियोजन",
+      sowingToHarvest: "हंगाम कालावधी",
+      forecast: {
+        title: "काढणी भाव अंदाज व नफा दृष्टिकोन",
+        minPrice: "अपेक्षित किमान दर",
+        modalPrice: "अपेक्षित सर्वसाधारण दर",
+        maxPrice: "अपेक्षित कमाल दर",
+        perQuintal: "₹ / क्विंटल",
+        trendLabel: "बाजारभाव कल",
+        trends: {
+          RISING: "तेजीचा कल",
+          STABLE: "स्थिर दर",
+          FALLING: "घसरणीचा कल",
+        },
+        bestSellingWindow: "विक्रीसाठी सर्वोत्तम कालावधी",
+        estimatedRevenue: "अपेक्षित एकूण विक्री उत्पन्न",
+        projectedNetProfit: "अपेक्षित निव्वळ नफा",
+        projectedNetLoss: "अपेक्षित निव्वळ तोटा",
+        marketContext: "मंडी दर आधार",
+        advisoryTitle: "कृषी सल्ला सारांश",
+      },
+      schedule: {
+        title: "टप्प्याटप्प्याने पीक वेळापत्रक",
+        subtitle: "सिंचन, खत व्यवस्थापन, कीड नियंत्रण आणि काढणीपूर्व तयारीचे मुख्य टप्पे.",
+      },
+      alerts: {
+        title: "धोके व बाजार सूचना",
+        subtitle: "उत्पादनाचा दर्जा आणि योग्य बाजारभाव जपण्यासाठी महत्त्वाच्या सूचना.",
+      },
+      empty: {
+        title: "अद्याप AI पीक नियोजन तयार केलेले नाही",
+        description:
+          "तुमच्या पिकासाठी मंडी दरांवर आधारित मराठी किंवा इंग्रजी पीक नियोजन व नफा अंदाज त्वरित तयार करा.",
+        cta: "AI नियोजन तयार करा",
+      },
+      feedback: {
+        loadError: "सध्या पिकाची माहिती लोड करता आली नाही.",
+        generateError: "AI नियोजन तयार करता आले नाही. कृपया पुन्हा प्रयत्न करा.",
         retry: "पुन्हा प्रयत्न करा",
       },
     },
