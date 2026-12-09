@@ -100,3 +100,75 @@ export interface UpdateCropStatusPayload {
   saleRevenue?: number | null;
   notes?: string | null;
 }
+
+export type MandiSource = "DATA_GOV_IN" | "SEED";
+
+export interface MandiPriceResponse {
+  id: string;
+  state: string;
+  district: string;
+  marketName: string;
+  commodity: string;
+  variety: string | null;
+  grade: string | null;
+  minPrice: number;
+  maxPrice: number;
+  modalPrice: number;
+  arrivalDate: string;
+  source: MandiSource;
+  fetchedAt: string;
+}
+
+export interface MandiMarketHighlight {
+  marketName: string;
+  district: string;
+  state: string;
+  commodity: string;
+  modalPrice: number;
+}
+
+export interface MandiSummaryStats {
+  avgModalPrice: number;
+  highestMarket: MandiMarketHighlight | null;
+  lowestMarket: MandiMarketHighlight | null;
+}
+
+export interface MandiPricesPageResponse {
+  prices: MandiPriceResponse[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  summary: MandiSummaryStats;
+  lastSyncedAt: string | null;
+  dataSource: string;
+}
+
+export interface MandiFiltersResponse {
+  states: string[];
+  districts: string[];
+  commodities: string[];
+}
+
+export interface MandiTrendPoint {
+  date: string;
+  avgModalPrice: number;
+  minPrice: number;
+  maxPrice: number;
+  marketCount: number;
+}
+
+export interface MandiTrendsResponse {
+  commodity: string;
+  state: string | null;
+  points: MandiTrendPoint[];
+}
+
+export interface MandiSyncResponse {
+  status: string;
+  fetchedCount: number;
+  upsertedCount: number;
+  dataSource: string;
+  syncedAt: string | null;
+  message: string;
+}

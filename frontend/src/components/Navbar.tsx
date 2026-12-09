@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Globe, LogOut, Sprout } from "lucide-react";
+import { Globe, LogOut, Sprout, TrendingUp } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { clearSession, getCachedUser, getRoleHomePath } from "@/lib/auth";
 import type { UserSummary } from "@/lib/types";
@@ -67,6 +67,17 @@ export function Navbar() {
 
           {user ? (
             <>
+              <Link
+                href="/mandi"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                  pathname === "/mandi"
+                    ? "bg-amber-50 text-[#D97706]"
+                    : "text-slate-700 hover:bg-amber-50 hover:text-[#D97706]"
+                }`}
+              >
+                <TrendingUp className="h-4 w-4" />
+                <span className="hidden sm:inline">{t.nav.liveMandi}</span>
+              </Link>
               <Link
                 href={getRoleHomePath(user.role)}
                 className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#15803D] hover:bg-emerald-50"

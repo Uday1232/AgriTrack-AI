@@ -1,0 +1,6 @@
+app:
+  mandi:
+    api-key: ""
+    sync:
+      enabled: false
+      cooldown-seconds: 0

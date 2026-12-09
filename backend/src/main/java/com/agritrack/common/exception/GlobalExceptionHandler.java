@@ -13,6 +13,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -62,6 +63,16 @@ public class GlobalExceptionHandler {
                 "Invalid Request Parameter",
                 "Invalid value for parameter '" + ex.getName() + "'.",
                 "https://agritrack.ai/errors/invalid-parameter"
+        );
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ProblemDetail handleMissingParam(MissingServletRequestParameterException ex) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "Missing Request Parameter",
+                "Required parameter '" + ex.getParameterName() + "' is missing.",
+                "https://agritrack.ai/errors/missing-parameter"
         );
     }
 

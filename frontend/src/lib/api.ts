@@ -5,6 +5,10 @@ import type {
   CropStatus,
   FarmerCropsListResponse,
   LanguagePreference,
+  MandiFiltersResponse,
+  MandiPricesPageResponse,
+  MandiSyncResponse,
+  MandiTrendsResponse,
   ProblemDetail,
   Role,
   UpdateCropPayload,
@@ -144,6 +148,72 @@ export function updateFarmerCropStatus(
 export function deleteFarmerCrop(token: string, cropId: string): Promise<void> {
   return request<void>(`/api/v1/farmer/crops/${cropId}`, {
     method: "DELETE",
+    headers: authHeaders(token),
+  });
+}
+
+export interface MandiPricesQuery {
+  state?: string;
+  district?: string;
+  commodity?: string;
+  search?: string;
+  page?: number;
+  size?: number;
+}
+
+export function fetchMandiPrices(
+  token: string,
+  query: MandiPricesQuery = {}
+): Promise<MandiPricesPageResponse> {
+  const params = new URLSearchParams();
+  if (query.state) params.set("state", query.state);
+  if (query.district) params.set("district", query.district);
+  if (query.commodity) params.set("commodity", query.commodity);
+  if (query.search) params.set("search", query.search);
+  if (query.page !== undefined) params.set("page", String(query.page));
+  if (query.size !== undefined) params.set("size", String(query.size));
+  const qs = params.toString();
+  return request<MandiPricesPageResponse>(`/api/v1/mandi/prices${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchMandiFilters(
+  token: string,
+  state?: string
+): Promise<MandiFiltersResponse> {
+  const qs = state ? `?state=${encodeURIComponent(state)}` : "";
+  return request<MandiFiltersResponse>(`/api/v1/mandi/filters${qs}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchMandiTrends(
+  token: string,
+  commodity: string,
+  state?: string
+): Promise<MandiTrendsResponse> {
+  const params = new URLSearchParams({ commodity });
+  if (state) params.set("state", state);
+  return request<MandiTrendsResponse>(`/api/v1/mandi/trends?${params.toString()}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function syncMandiPrices(
+  token: string,
+  state?: string,
+  commodity?: string
+): Promise<MandiSyncResponse> {
+  const params = new URLSearchParams();
+  if (state) params.set("state", state);
+  if (commodity) params.set("commodity", commodity);
+  const qs = params.toString();
+  return request<MandiSyncResponse>(`/api/v1/mandi/sync${qs ? `?${qs}` : ""}`, {
+    method: "POST",
     headers: authHeaders(token),
   });
 }

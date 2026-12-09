@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
@@ -9,6 +10,7 @@ import {
   MapPin,
   Plus,
   Sprout,
+  TrendingUp,
   Wheat,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -247,17 +249,26 @@ export default function FarmerDashboardPage() {
             <p className="mt-1 text-sm text-slate-600">{t.farmer.portalSubtitle}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditingCrop(null);
-              setFormModalOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-800 sm:self-auto"
-          >
-            <Plus className="h-4 w-4" />
-            {t.farmer.addCrop}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            <Link
+              href="/mandi"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-[#D97706] shadow-xs transition hover:bg-amber-100"
+            >
+              <TrendingUp className="h-4 w-4" />
+              {t.nav.liveMandi}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingCrop(null);
+                setFormModalOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-800"
+            >
+              <Plus className="h-4 w-4" />
+              {t.farmer.addCrop}
+            </button>
+          </div>
         </div>
 
         {/* 4 KPI Summary Cards */}

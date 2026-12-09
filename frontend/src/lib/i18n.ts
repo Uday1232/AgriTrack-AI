@@ -8,6 +8,7 @@ export interface Dictionary {
     register: string;
     logout: string;
     dashboard: string;
+    liveMandi: string;
   };
   landing: {
     heroTitle: string;
@@ -148,6 +149,69 @@ export interface Dictionary {
       retry: string;
     };
   };
+  mandi: {
+    title: string;
+    subtitle: string;
+    refreshRates: string;
+    refreshing: string;
+    lastUpdated: string;
+    notSyncedYet: string;
+    sourceLive: string;
+    sourceSeed: string;
+    kpis: {
+      matchingMarkets: string;
+      highestModal: string;
+      lowestModal: string;
+      averageModal: string;
+      perQuintal: string;
+      noData: string;
+    };
+    filters: {
+      stateLabel: string;
+      allStates: string;
+      districtLabel: string;
+      allDistricts: string;
+      commodityLabel: string;
+      allCommodities: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      reset: string;
+    };
+    table: {
+      commodity: string;
+      market: string;
+      arrivalDate: string;
+      minPrice: string;
+      maxPrice: string;
+      modalPrice: string;
+      perKg: string;
+      perQuintalShort: string;
+      pageLabel: string;
+      previous: string;
+      next: string;
+    };
+    trend: {
+      title: string;
+      subtitle: string;
+      allIndia: string;
+      marketsCount: string;
+      noTrendData: string;
+    };
+    sync: {
+      synced: string;
+      cooldown: string;
+      fallback: string;
+    };
+    empty: {
+      title: string;
+      description: string;
+      resetCta: string;
+    };
+    feedback: {
+      loadError: string;
+      retry: string;
+    };
+  };
 }
 
 export const dictionaries: Record<LanguagePreference, Dictionary> = {
@@ -159,6 +223,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       register: "Create Account",
       logout: "Sign Out",
       dashboard: "Dashboard",
+      liveMandi: "Live Mandi Rates",
     },
     landing: {
       heroTitle: "Empowering Indian Farmers, Experts & Buyers in One Trusted Network",
@@ -347,6 +412,69 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         retry: "Retry",
       },
     },
+    mandi: {
+      title: "All-India Live Mandi Rates",
+      subtitle: "Compare real-time APMC market prices across Indian states and track recent modal rate trends.",
+      refreshRates: "Refresh Rates",
+      refreshing: "Refreshing...",
+      lastUpdated: "Last updated",
+      notSyncedYet: "Recent market data",
+      sourceLive: "Live Agmarknet",
+      sourceSeed: "Market Reference",
+      kpis: {
+        matchingMarkets: "Matching Records",
+        highestModal: "Highest Modal Rate",
+        lowestModal: "Lowest Modal Rate",
+        averageModal: "Average Modal Rate",
+        perQuintal: "₹ / Quintal",
+        noData: "No matching data",
+      },
+      filters: {
+        stateLabel: "State",
+        allStates: "All States",
+        districtLabel: "District",
+        allDistricts: "All Districts",
+        commodityLabel: "Commodity",
+        allCommodities: "All Commodities",
+        searchLabel: "Search Market or Crop",
+        searchPlaceholder: "e.g. Lasalgaon, Onion, Nashik...",
+        reset: "Reset Filters",
+      },
+      table: {
+        commodity: "Commodity & Variety",
+        market: "APMC Market & Location",
+        arrivalDate: "Arrival Date",
+        minPrice: "Min Price",
+        maxPrice: "Max Price",
+        modalPrice: "Modal Price",
+        perKg: "/kg",
+        perQuintalShort: "/qtl",
+        pageLabel: "Page",
+        previous: "Previous",
+        next: "Next",
+      },
+      trend: {
+        title: "Recent Price Trend",
+        subtitle: "Daily average modal rate (₹/quintal)",
+        allIndia: "All-India",
+        marketsCount: "markets",
+        noTrendData: "Not enough daily points to chart this selection.",
+      },
+      sync: {
+        synced: "Live mandi rates refreshed.",
+        cooldown: "Rates were refreshed recently; showing latest saved prices.",
+        fallback: "External Agmarknet feed is currently unreachable; showing latest saved prices.",
+      },
+      empty: {
+        title: "No mandi rates match these filters",
+        description: "Try clearing one or more filters or search with a broader market or crop name.",
+        resetCta: "Clear All Filters",
+      },
+      feedback: {
+        loadError: "Could not load mandi rates right now.",
+        retry: "Retry",
+      },
+    },
   },
   MR: {
     brand: "AgriTrack AI",
@@ -356,6 +484,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       register: "खाते तयार करा",
       logout: "बाहेर पडा",
       dashboard: "डॅशबोर्ड",
+      liveMandi: "लाईव्ह बाजारभाव",
     },
     landing: {
       heroTitle: "शेतकरी, कृषी तज्ज्ञ आणि व्यापारी एकाच विश्वासार्ह मंचावर",
@@ -541,6 +670,69 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       feedback: {
         loadError: "पीक माहिती लोड करता आली नाही.",
         actionError: "कृती पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+        retry: "पुन्हा प्रयत्न करा",
+      },
+    },
+    mandi: {
+      title: "देशभरातील लाईव्ह बाजारभाव (मंडी दर)",
+      subtitle: "विविध राज्यांतील बाजार समित्यांचे दर तपासा आणि अलीकडील दरांचा कल पहा.",
+      refreshRates: "दर अद्यतनित करा",
+      refreshing: "अद्यतनित होत आहे...",
+      lastUpdated: "शेवटचे अद्यतन",
+      notSyncedYet: "ताजे मंडी दर",
+      sourceLive: "थेट Agmarknet",
+      sourceSeed: "संदर्भ मंडी दर",
+      kpis: {
+        matchingMarkets: "जुळणाऱ्या नोंदी",
+        highestModal: "सर्वोच्च सर्वसाधारण दर",
+        lowestModal: "किमान सर्वसाधारण दर",
+        averageModal: "सरासरी सर्वसाधारण दर",
+        perQuintal: "₹ / क्विंटल",
+        noData: "माहिती उपलब्ध नाही",
+      },
+      filters: {
+        stateLabel: "राज्य",
+        allStates: "सर्व राज्ये",
+        districtLabel: "जिल्हा",
+        allDistricts: "सर्व जिल्हे",
+        commodityLabel: "शेतीमाल / पीक",
+        allCommodities: "सर्व पिके",
+        searchLabel: "बाजार किंवा पीक शोधा",
+        searchPlaceholder: "उदा. लासलगाव, कांदा, नाशिक...",
+        reset: "फिल्टर काढा",
+      },
+      table: {
+        commodity: "पीक व वाण",
+        market: "बाजार समिती व ठिकाण",
+        arrivalDate: "आवक तारीख",
+        minPrice: "किमान दर",
+        maxPrice: "कमाल दर",
+        modalPrice: "सर्वसाधारण दर",
+        perKg: "/किलो",
+        perQuintalShort: "/क्विंटल",
+        pageLabel: "पान",
+        previous: "मागील",
+        next: "पुढील",
+      },
+      trend: {
+        title: "अलीकडील दर कल",
+        subtitle: "दैनंदिन सरासरी सर्वसाधारण दर (₹/क्विंटल)",
+        allIndia: "संपूर्ण भारत",
+        marketsCount: "बाजार",
+        noTrendData: "या निवडीसाठी पुरेशी दैनंदिन आकडेवारी उपलब्ध नाही.",
+      },
+      sync: {
+        synced: "ताजे मंडी दर अद्यतनित केले आहेत.",
+        cooldown: "दर नुकतेच अद्यतनित झाले आहेत; ताजी जतन केलेली माहिती दाखवत आहे.",
+        fallback: "बाह्य Agmarknet सेवा सध्या उपलब्ध नाही; जतन केलेले बाजारभाव दाखवत आहे.",
+      },
+      empty: {
+        title: "या फिल्टरनुसार कोणतेही बाजारभाव आढळले नाहीत",
+        description: "कृपया काही फिल्टर्स बदला किंवा दुसऱ्या बाजार समितीचे व पिकाचे नाव शोधा.",
+        resetCta: "सर्व फिल्टर काढा",
+      },
+      feedback: {
+        loadError: "सध्या मंडी दर लोड करता आले नाहीत.",
         retry: "पुन्हा प्रयत्न करा",
       },
     },
