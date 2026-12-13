@@ -31,6 +31,7 @@ public record TradeRequestResponse(
         String buyerMessage,
         String farmerResponseNote,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        boolean hasReviewedByCurrentUser
 ) {
 }

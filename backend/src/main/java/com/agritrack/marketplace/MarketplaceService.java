@@ -7,6 +7,9 @@ import com.agritrack.common.exception.BadRequestException;
 import com.agritrack.common.exception.ResourceNotFoundException;
 import com.agritrack.common.notification.NotificationType;
 import com.agritrack.common.notification.event.TradeNotificationEvent;
+import com.agritrack.common.review.ReviewRepository;
+import com.agritrack.common.review.ReviewService;
+import com.agritrack.common.review.dto.UserTrustStats;
 import com.agritrack.farmer.CropStatus;
 import com.agritrack.farmer.FarmerCrop;
 import com.agritrack.farmer.FarmerCropRepository;
@@ -47,17 +50,23 @@ public class MarketplaceService {
     private final TradeRequestRepository tradeRequestRepository;
     private final FarmerCropRepository farmerCropRepository;
     private final UserRepository userRepository;
+    private final ReviewRepository reviewRepository;
+    private final ReviewService reviewService;
     private final ApplicationEventPublisher eventPublisher;
 
     public MarketplaceService(
             TradeRequestRepository tradeRequestRepository,
             FarmerCropRepository farmerCropRepository,
             UserRepository userRepository,
+            ReviewRepository reviewRepository,
+            ReviewService reviewService,
             ApplicationEventPublisher eventPublisher
     ) {
         this.tradeRequestRepository = tradeRequestRepository;
         this.farmerCropRepository = farmerCropRepository;
         this.userRepository = userRepository;
+        this.reviewRepository = reviewRepository;
+        this.reviewService = reviewService;
         this.eventPublisher = eventPublisher;
     }
 
@@ -135,6 +144,7 @@ public class MarketplaceService {
                 .findAllByFarmerIdInOrderByCreatedAtDesc(farmerIds)
                 .stream()
                 .collect(Collectors.groupingBy(FarmerCrop::getFarmerId));
+        Map<UUID, UserTrustStats> statsByFarmerId = reviewService.getTrustStatsForUsers(farmerIds);
 
         String stateNeedle = normalizeLower(state);
         String districtNeedle = normalizeLower(district);
@@ -152,13 +162,16 @@ public class MarketplaceService {
                     int activeCount = (int) farmerCrops.stream()
                             .filter(c -> c.getStatus() != CropStatus.HARVESTED)
                             .count();
+                    UserTrustStats trustStats = statsByFarmerId.getOrDefault(f.getId(), UserTrustStats.EMPTY);
                     return new MarketplaceFarmerSummary(
                             f.getId(),
                             f.getFullName(),
                             f.getState(),
                             f.getDistrict(),
                             specialties,
-                            activeCount
+                            activeCount,
+                            trustStats.averageRating(),
+                            trustStats.reviewCount()
                     );
                 })
                 .filter(summary -> matchesFarmerSearch(summary, searchNeedle))
@@ -228,7 +241,7 @@ public class MarketplaceService {
         entity.setStatus(TradeRequestStatus.PENDING);
 
         TradeRequest saved = tradeRequestRepository.save(entity);
-        TradeRequestResponse response = toResponses(List.of(saved)).getFirst();
+        TradeRequestResponse response = toResponses(List.of(saved), buyerId).getFirst();
 
         String offerKind = saved.getRequestType() == TradeRequestType.READY_STOCK
                 ? "Purchase offer"
@@ -295,7 +308,7 @@ public class MarketplaceService {
         }
 
         TradeRequest saved = tradeRequestRepository.save(trade);
-        TradeRequestResponse response = toResponses(List.of(saved)).getFirst();
+        TradeRequestResponse response = toResponses(List.of(saved), buyerId).getFirst();
 
         String title = payload.action() == BuyerCounterActionPayload.BuyerAction.ACCEPT_COUNTER
                 ? "Counter-offer accepted for " + saved.getCropName()
@@ -365,7 +378,7 @@ public class MarketplaceService {
         }
 
         TradeRequest saved = tradeRequestRepository.save(trade);
-        TradeRequestResponse response = toResponses(List.of(saved)).getFirst();
+        TradeRequestResponse response = toResponses(List.of(saved), farmerId).getFirst();
 
         String title;
         String msg;
@@ -417,15 +430,16 @@ public class MarketplaceService {
                 spec,
                 Sort.by(Sort.Direction.DESC, "createdAt")
         );
-        return toResponses(rows);
+        return toResponses(rows, ownerId);
     }
 
-    private List<TradeRequestResponse> toResponses(List<TradeRequest> requests) {
+    private List<TradeRequestResponse> toResponses(List<TradeRequest> requests, UUID currentUserId) {
         if (requests.isEmpty()) {
             return List.of();
         }
 
         Set<UUID> userIds = new HashSet<>();
+        List<UUID> requestIds = requests.stream().map(TradeRequest::getId).toList();
         for (TradeRequest r : requests) {
             userIds.add(r.getBuyerId());
             userIds.add(r.getFarmerId());
@@ -433,6 +447,9 @@ public class MarketplaceService {
 
         Map<UUID, User> usersById = userRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(User::getId, Function.identity()));
+        Set<UUID> reviewedIds = currentUserId == null
+                ? Set.of()
+                : reviewRepository.findReviewedTradeRequestIdsByReviewer(currentUserId, requestIds);
 
         return requests.stream().map(r -> {
             User buyer = usersById.get(r.getBuyerId());
@@ -472,7 +489,8 @@ public class MarketplaceService {
                     r.getBuyerMessage(),
                     r.getFarmerResponseNote(),
                     r.getCreatedAt(),
-                    r.getUpdatedAt()
+                    r.getUpdatedAt(),
+                    reviewedIds.contains(r.getId())
             );
         }).toList();
     }

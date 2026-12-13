@@ -25,6 +25,7 @@ public record ConsultationResponse(
         String adviceNotes,
         String recommendedActions,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        boolean hasReviewedByCurrentUser
 ) {
 }

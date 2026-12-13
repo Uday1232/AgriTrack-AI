@@ -225,6 +225,8 @@ export interface ExpertSummaryResponse {
   isAcceptingRequests: boolean;
   verified: boolean;
   consultationFee: number;
+  averageRating: number;
+  reviewCount: number;
 }
 
 export interface ExpertProfileResponse {
@@ -310,6 +312,7 @@ export interface ConsultationResponse {
   recommendedActions: string | null;
   createdAt: string;
   updatedAt: string;
+  hasReviewedByCurrentUser: boolean;
 }
 
 export interface VideoRoomAccessResponse {
@@ -355,6 +358,8 @@ export interface MarketplaceFarmerSummary {
   district: string | null;
   cropSpecialties: string[];
   activeCropsCount: number;
+  averageRating: number;
+  reviewCount: number;
 }
 
 export interface CreateTradeRequestPayload {
@@ -408,6 +413,7 @@ export interface TradeRequestResponse {
   farmerResponseNote: string | null;
   createdAt: string;
   updatedAt: string;
+  hasReviewedByCurrentUser: boolean;
 }
 
 export type NotificationType =
@@ -447,4 +453,27 @@ export interface PriceAlertResponse {
   active: boolean;
   lastTriggeredAt: string | null;
   createdAt: string;
+}
+
+export interface CreateReviewPayload {
+  consultationId?: string | null;
+  tradeRequestId?: string | null;
+  rating: number;
+  comment?: string | null;
+}
+
+export interface ReviewItemResponse {
+  id: string;
+  reviewerFirstName: string;
+  reviewerRole: Role;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface UserTrustSummaryResponse {
+  userId: string;
+  averageRating: number;
+  totalReviews: number;
+  recentReviews: ReviewItemResponse[];
 }

@@ -6,3 +6,36 @@ body {
   background-color: #F8FAFC;
   color: #0F172A;
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body.agritrack-printing > header,
+  body.agritrack-printing > main,
+  body.agritrack-printing > footer,
+  body.agritrack-printing .agritrack-no-print {
+    display: none !important;
+  }
+
+  body.agritrack-printing .agritrack-print-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  body.agritrack-printing #agritrack-print-sheet {
+    max-width: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+}

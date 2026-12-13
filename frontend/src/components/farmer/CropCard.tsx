@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Calendar,
+  FileText,
   MapPin,
   Pencil,
   Sparkles,
@@ -23,6 +24,7 @@ interface CropCardProps {
   onEdit: (crop: CropResponse) => void;
   onMarkGrowing: (crop: CropResponse) => void;
   onOpenHarvest: (crop: CropResponse) => void;
+  onExportPdf: (crop: CropResponse) => void;
   onDelete: (cropId: string) => Promise<void>;
 }
 
@@ -42,6 +44,7 @@ export function CropCard({
   onEdit,
   onMarkGrowing,
   onOpenHarvest,
+  onExportPdf,
   onDelete,
 }: CropCardProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -277,6 +280,16 @@ export function CropCard({
                   {c.recordHarvest}
                 </button>
               )}
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onExportPdf(crop)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#15803D]" />
+                {t.pdf.exportPdf}
+              </button>
             </div>
 
             <button

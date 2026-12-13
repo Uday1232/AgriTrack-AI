@@ -3,6 +3,8 @@ package com.agritrack.expert;
 import com.agritrack.auth.User;
 import com.agritrack.auth.UserRepository;
 import com.agritrack.common.exception.ResourceNotFoundException;
+import com.agritrack.common.review.ReviewService;
+import com.agritrack.common.review.dto.UserTrustStats;
 import com.agritrack.expert.dto.ExpertProfileResponse;
 import com.agritrack.expert.dto.ExpertSummaryResponse;
 import com.agritrack.expert.dto.UpsertExpertProfileRequest;
@@ -25,15 +27,18 @@ public class ExpertProfileService {
 
     private final ExpertProfileRepository expertProfileRepository;
     private final UserRepository userRepository;
+    private final ReviewService reviewService;
     private final ObjectMapper objectMapper;
 
     public ExpertProfileService(
             ExpertProfileRepository expertProfileRepository,
             UserRepository userRepository,
+            ReviewService reviewService,
             ObjectMapper objectMapper
     ) {
         this.expertProfileRepository = expertProfileRepository;
         this.userRepository = userRepository;
+        this.reviewService = reviewService;
         this.objectMapper = objectMapper;
     }
 
@@ -47,6 +52,7 @@ public class ExpertProfileService {
         List<UUID> userIds = profiles.stream().map(ExpertProfile::getUserId).toList();
         Map<UUID, User> usersById = userRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(User::getId, Function.identity()));
+        Map<UUID, UserTrustStats> statsByUserId = reviewService.getTrustStatsForUsers(userIds);
 
         String specNeedle = normalizeNeedle(specialization);
         String searchNeedle = normalizeNeedle(search);
@@ -55,7 +61,11 @@ public class ExpertProfileService {
                 .filter(profile -> usersById.containsKey(profile.getUserId()))
                 .filter(profile -> matchesSpecialization(profile, specNeedle))
                 .filter(profile -> matchesSearch(profile, usersById.get(profile.getUserId()), searchNeedle))
-                .map(profile -> toSummary(profile, usersById.get(profile.getUserId())))
+                .map(profile -> toSummary(
+                        profile,
+                        usersById.get(profile.getUserId()),
+                        statsByUserId.getOrDefault(profile.getUserId(), UserTrustStats.EMPTY)
+                ))
                 .toList();
     }
 
@@ -161,7 +171,7 @@ public class ExpertProfileService {
         }
     }
 
-    private ExpertSummaryResponse toSummary(ExpertProfile profile, User user) {
+    private ExpertSummaryResponse toSummary(ExpertProfile profile, User user, UserTrustStats trustStats) {
         return new ExpertSummaryResponse(
                 user.getId(),
                 profile.getId(),
@@ -176,7 +186,9 @@ public class ExpertProfileService {
                 deserializeSlots(profile.getAvailableSlotsJson()),
                 profile.isAcceptingRequests(),
                 profile.isVerified(),
-                profile.getConsultationFee()
+                profile.getConsultationFee(),
+                trustStats.averageRating(),
+                trustStats.reviewCount()
         );
     }
 

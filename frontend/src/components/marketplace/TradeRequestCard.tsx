@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import {
   Calendar,
   CheckCircle2,
+  FileText,
   MapPin,
   MessageSquare,
   Scale,
+  Star,
   UserCheck,
   X,
   XCircle,
@@ -31,6 +33,8 @@ interface TradeRequestCardProps {
   onFarmerReject?: (trade: TradeRequestResponse) => void;
   onBuyerAcceptCounter?: (trade: TradeRequestResponse) => void;
   onBuyerCancel?: (trade: TradeRequestResponse) => void;
+  onRate?: (trade: TradeRequestResponse) => void;
+  onExportPdf?: (trade: TradeRequestResponse) => void;
 }
 
 const STATUS_BADGES: Record<TradeRequestStatus, string> = {
@@ -52,6 +56,8 @@ export function TradeRequestCard({
   onFarmerReject,
   onBuyerAcceptCounter,
   onBuyerCancel,
+  onRate,
+  onExportPdf,
 }: TradeRequestCardProps) {
   const m = t.marketplace;
   const counterpartyName =
@@ -243,6 +249,41 @@ export function TradeRequestCard({
               {m.buyerPortal.actions.cancel}
             </button>
           )}
+
+        {trade.status === "ACCEPTED" && (
+          <>
+            {onExportPdf && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onExportPdf(trade)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#15803D]" />
+                {t.pdf.exportPdf}
+              </button>
+            )}
+
+            {trade.hasReviewedByCurrentUser ? (
+              <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#15803D]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {t.reviews.ratedBadge}
+              </span>
+            ) : (
+              onRate && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onRate(trade)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-[#D97706] transition hover:bg-amber-100 disabled:opacity-50"
+                >
+                  <Star className="h-3.5 w-3.5 fill-[#D97706] text-[#D97706]" />
+                  {t.reviews.rateExperience}
+                </button>
+              )
+            )}
+          </>
+        )}
       </div>
     </article>
   );

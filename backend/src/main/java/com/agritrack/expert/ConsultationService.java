@@ -6,6 +6,7 @@ import com.agritrack.auth.UserRepository;
 import com.agritrack.common.exception.BadRequestException;
 import com.agritrack.common.exception.ResourceNotFoundException;
 import com.agritrack.common.notification.event.ConsultationNotificationEvent;
+import com.agritrack.common.review.ReviewRepository;
 import com.agritrack.expert.dto.CompleteConsultationRequest;
 import com.agritrack.expert.dto.ConsultationDecisionRequest;
 import com.agritrack.expert.dto.ConsultationResponse;
@@ -41,6 +42,7 @@ public class ConsultationService {
     private final ExpertProfileRepository expertProfileRepository;
     private final FarmerCropRepository farmerCropRepository;
     private final UserRepository userRepository;
+    private final ReviewRepository reviewRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     public ConsultationService(
@@ -48,12 +50,14 @@ public class ConsultationService {
             ExpertProfileRepository expertProfileRepository,
             FarmerCropRepository farmerCropRepository,
             UserRepository userRepository,
+            ReviewRepository reviewRepository,
             ApplicationEventPublisher eventPublisher
     ) {
         this.consultationRepository = consultationRepository;
         this.expertProfileRepository = expertProfileRepository;
         this.farmerCropRepository = farmerCropRepository;
         this.userRepository = userRepository;
+        this.reviewRepository = reviewRepository;
         this.eventPublisher = eventPublisher;
     }
 
@@ -83,7 +87,7 @@ public class ConsultationService {
         consultation.setStatus(ConsultationStatus.REQUESTED);
 
         Consultation saved = consultationRepository.save(consultation);
-        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved), farmerId).getFirst();
 
         eventPublisher.publishEvent(new ConsultationNotificationEvent(
                 saved.getExpertId(),
@@ -100,7 +104,7 @@ public class ConsultationService {
         List<Consultation> list = statusFilter == null
                 ? consultationRepository.findAllByFarmerIdOrderByCreatedAtDesc(farmerId)
                 : consultationRepository.findAllByFarmerIdAndStatusOrderByCreatedAtDesc(farmerId, statusFilter);
-        return toResponses(list);
+        return toResponses(list, farmerId);
     }
 
     @Transactional
@@ -117,7 +121,7 @@ public class ConsultationService {
         consultation.setStatus(ConsultationStatus.CANCELLED);
         consultation.setVideoRoomId(null);
         Consultation saved = consultationRepository.save(consultation);
-        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved), farmerId).getFirst();
 
         eventPublisher.publishEvent(new ConsultationNotificationEvent(
                 saved.getExpertId(),
@@ -134,7 +138,7 @@ public class ConsultationService {
         List<Consultation> list = statusFilter == null
                 ? consultationRepository.findAllByExpertIdOrderByCreatedAtDesc(expertId)
                 : consultationRepository.findAllByExpertIdAndStatusOrderByCreatedAtDesc(expertId, statusFilter);
-        return toResponses(list);
+        return toResponses(list, expertId);
     }
 
     @Transactional
@@ -169,7 +173,7 @@ public class ConsultationService {
         }
 
         Consultation saved = consultationRepository.save(consultation);
-        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved), expertId).getFirst();
 
         String title = decision == ConsultationStatus.APPROVED
                 ? "Consultation approved: " + saved.getIssueTitle()
@@ -208,7 +212,7 @@ public class ConsultationService {
         consultation.setRecommendedActions(trimToNull(request.recommendedActions()));
 
         Consultation saved = consultationRepository.save(consultation);
-        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved), expertId).getFirst();
 
         eventPublisher.publishEvent(new ConsultationNotificationEvent(
                 saved.getFarmerId(),
@@ -252,7 +256,7 @@ public class ConsultationService {
         );
     }
 
-    private List<ConsultationResponse> toResponses(List<Consultation> consultations) {
+    private List<ConsultationResponse> toResponses(List<Consultation> consultations, UUID currentUserId) {
         if (consultations.isEmpty()) {
             return List.of();
         }
@@ -260,6 +264,7 @@ public class ConsultationService {
         Set<UUID> userIds = new HashSet<>();
         Set<UUID> expertIds = new HashSet<>();
         Set<UUID> cropIds = new HashSet<>();
+        List<UUID> consultationIds = consultations.stream().map(Consultation::getId).toList();
 
         for (Consultation c : consultations) {
             userIds.add(c.getFarmerId());
@@ -282,6 +287,10 @@ public class ConsultationService {
                 ? Map.of()
                 : farmerCropRepository.findAllById(cropIds).stream()
                         .collect(Collectors.toMap(FarmerCrop::getId, Function.identity()));
+
+        Set<UUID> reviewedIds = currentUserId == null
+                ? Set.of()
+                : reviewRepository.findReviewedConsultationIdsByReviewer(currentUserId, consultationIds);
 
         return consultations.stream().map(c -> {
             User farmer = usersById.get(c.getFarmerId());
@@ -314,7 +323,8 @@ public class ConsultationService {
                     c.getAdviceNotes(),
                     c.getRecommendedActions(),
                     c.getCreatedAt(),
-                    c.getUpdatedAt()
+                    c.getUpdatedAt(),
+                    reviewedIds.contains(c.getId())
             );
         }).toList();
     }

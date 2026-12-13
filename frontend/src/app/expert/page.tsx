@@ -15,6 +15,8 @@ import {
   CompleteAdviceModal,
 } from "@/components/expert/DecisionAndAdviceModals";
 import { ExpertProfileForm } from "@/components/expert/ExpertProfileForm";
+import { PrintableDocumentModal } from "@/components/pdf/PrintableDocumentModal";
+import { RatingModal } from "@/components/reviews/RatingModal";
 import {
   ApiError,
   completeConsultation,
@@ -22,6 +24,7 @@ import {
   fetchCurrentUser,
   fetchExpertConsultations,
   fetchMyExpertProfile,
+  submitReview,
   upsertMyExpertProfile,
 } from "@/lib/api";
 import { clearSession, getRoleHomePath, getToken, updateCachedUser } from "@/lib/auth";
@@ -29,6 +32,7 @@ import type {
   CompleteConsultationPayload,
   ConsultationResponse,
   ConsultationStatus,
+  CreateReviewPayload,
   ExpertProfileResponse,
   UpsertExpertProfilePayload,
   UserSummary,
@@ -63,6 +67,8 @@ export default function ExpertDashboardPage() {
 
   const [approvingTarget, setApprovingTarget] = useState<ConsultationResponse | null>(null);
   const [completingTarget, setCompletingTarget] = useState<ConsultationResponse | null>(null);
+  const [ratingTarget, setRatingTarget] = useState<ConsultationResponse | null>(null);
+  const [pdfConsultation, setPdfConsultation] = useState<ConsultationResponse | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -210,6 +216,24 @@ export default function ExpertDashboardPage() {
     await loadConsultations(statusFilter);
   };
 
+  const handleSubmitReview = async (payload: CreateReviewPayload) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    await submitReview(token, payload);
+    if (payload.consultationId) {
+      setConsultations((prev) =>
+        prev.map((item) =>
+          item.id === payload.consultationId
+            ? { ...item, hasReviewedByCurrentUser: true }
+            : item
+        )
+      );
+    }
+  };
+
   if (authLoading || !user) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-4">
@@ -352,6 +376,8 @@ export default function ExpertDashboardPage() {
                   onApprove={(c) => setApprovingTarget(c)}
                   onReject={(c) => void handleReject(c)}
                   onComplete={(c) => setCompletingTarget(c)}
+                  onRate={(c) => setRatingTarget(c)}
+                  onExportPdf={(c) => setPdfConsultation(c)}
                 />
               ))}
             </div>
@@ -375,6 +401,28 @@ export default function ExpertDashboardPage() {
           t={t}
           onClose={() => setCompletingTarget(null)}
           onConfirm={handleCompleteAdvice}
+        />
+      )}
+
+      {ratingTarget && (
+        <RatingModal
+          targetType="CONSULTATION"
+          targetId={ratingTarget.id}
+          recipientName={ratingTarget.farmerName}
+          t={t}
+          onClose={() => setRatingTarget(null)}
+          onSubmit={handleSubmitReview}
+        />
+      )}
+
+      {pdfConsultation && (
+        <PrintableDocumentModal
+          documentData={{
+            kind: "CONSULTATION_ADVICE",
+            consultation: pdfConsultation,
+          }}
+          initialLanguage={language}
+          onClose={() => setPdfConsultation(null)}
         />
       )}
     </section>

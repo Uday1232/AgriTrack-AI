@@ -8,6 +8,7 @@ import type {
   CreateConsultationPayload,
   CreateCropPayload,
   CreatePriceAlertPayload,
+  CreateReviewPayload,
   CreateTradeRequestPayload,
   CropAiPlanResponse,
   CropResponse,
@@ -27,6 +28,7 @@ import type {
   NotificationsInboxResponse,
   PriceAlertResponse,
   ProblemDetail,
+  ReviewItemResponse,
   Role,
   TradeRequestResponse,
   TradeRequestStatus,
@@ -35,6 +37,7 @@ import type {
   UpdateCropStatusPayload,
   UpsertExpertProfilePayload,
   UserSummary,
+  UserTrustSummaryResponse,
   VideoRoomAccessResponse,
 } from "./types";
 
@@ -582,6 +585,27 @@ export function togglePriceAlert(
 export function deletePriceAlert(token: string, alertId: string): Promise<void> {
   return request<void>(`/api/v1/farmer/price-alerts/${alertId}`, {
     method: "DELETE",
+    headers: authHeaders(token),
+  });
+}
+
+export function submitReview(
+  token: string,
+  payload: CreateReviewPayload
+): Promise<ReviewItemResponse> {
+  return request<ReviewItemResponse>("/api/v1/reviews", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchUserTrustSummary(
+  token: string,
+  userId: string
+): Promise<UserTrustSummaryResponse> {
+  return request<UserTrustSummaryResponse>(`/api/v1/users/${userId}/trust-summary`, {
+    method: "GET",
     headers: authHeaders(token),
   });
 }

@@ -18,6 +18,8 @@ public record ExpertSummaryResponse(
         List<String> availableSlots,
         boolean isAcceptingRequests,
         boolean verified,
-        BigDecimal consultationFee
+        BigDecimal consultationFee,
+        BigDecimal averageRating,
+        long reviewCount
 ) {
 }

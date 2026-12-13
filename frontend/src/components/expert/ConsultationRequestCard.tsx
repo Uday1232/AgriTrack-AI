@@ -6,8 +6,10 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardCheck,
+  FileText,
   MapPin,
   Sprout,
+  Star,
   UserCheck,
   Video,
   XCircle,
@@ -29,6 +31,8 @@ interface ConsultationRequestCardProps {
   onReject?: (consultation: ConsultationResponse) => void;
   onComplete?: (consultation: ConsultationResponse) => void;
   onCancel?: (consultation: ConsultationResponse) => void;
+  onRate?: (consultation: ConsultationResponse) => void;
+  onExportPdf?: (consultation: ConsultationResponse) => void;
 }
 
 const STATUS_BADGES: Record<ConsultationStatus, string> = {
@@ -67,6 +71,8 @@ export function ConsultationRequestCard({
   onReject,
   onComplete,
   onCancel,
+  onRate,
+  onExportPdf,
 }: ConsultationRequestCardProps) {
   const [imageHidden, setImageHidden] = useState(false);
   const c = t.consultations;
@@ -249,6 +255,41 @@ export function ConsultationRequestCard({
             <XCircle className="h-3.5 w-3.5" />
             {c.farmerGuidance.cancelRequest}
           </button>
+        )}
+
+        {consultation.status === "COMPLETED" && (
+          <>
+            {onExportPdf && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onExportPdf(consultation)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#15803D]" />
+                {t.pdf.exportPdf}
+              </button>
+            )}
+
+            {consultation.hasReviewedByCurrentUser ? (
+              <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#15803D]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {t.reviews.ratedBadge}
+              </span>
+            ) : (
+              onRate && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onRate(consultation)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-[#D97706] transition hover:bg-amber-100 disabled:opacity-50"
+                >
+                  <Star className="h-3.5 w-3.5 fill-[#D97706] text-[#D97706]" />
+                  {t.reviews.rateExperience}
+                </button>
+              )
+            )}
+          </>
         )}
       </div>
     </article>

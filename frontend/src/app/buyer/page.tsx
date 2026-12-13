@@ -17,6 +17,9 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { formatDateLabel } from "@/components/farmer/formatters";
 import { TradeOfferModal } from "@/components/marketplace/TradeOfferModal";
 import { TradeRequestCard } from "@/components/marketplace/TradeRequestCard";
+import { PrintableDocumentModal } from "@/components/pdf/PrintableDocumentModal";
+import { RatingModal } from "@/components/reviews/RatingModal";
+import { TrustBadge } from "@/components/reviews/TrustBadge";
 import {
   ApiError,
   createTradeRequest,
@@ -25,9 +28,11 @@ import {
   fetchMarketplaceFarmers,
   fetchMarketplaceListings,
   respondToTradeRequestAsBuyer,
+  submitReview,
 } from "@/lib/api";
 import { clearSession, getRoleHomePath, getToken, updateCachedUser } from "@/lib/auth";
 import type {
+  CreateReviewPayload,
   CreateTradeRequestPayload,
   MarketplaceFarmerSummary,
   MarketplaceListingResponse,
@@ -74,6 +79,8 @@ export default function BuyerDashboardPage() {
 
   const [offerListing, setOfferListing] = useState<MarketplaceListingResponse | null>(null);
   const [offerFarmer, setOfferFarmer] = useState<MarketplaceFarmerSummary | null>(null);
+  const [ratingTarget, setRatingTarget] = useState<TradeRequestResponse | null>(null);
+  const [pdfTrade, setPdfTrade] = useState<TradeRequestResponse | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -208,6 +215,25 @@ export default function BuyerDashboardPage() {
     } finally {
       setBusyId(null);
     }
+  };
+
+  const handleSubmitReview = async (payload: CreateReviewPayload) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    await submitReview(token, payload);
+    if (payload.tradeRequestId) {
+      setRequests((prev) =>
+        prev.map((item) =>
+          item.id === payload.tradeRequestId
+            ? { ...item, hasReviewedByCurrentUser: true }
+            : item
+        )
+      );
+    }
+    await loadMarketplace();
   };
 
   if (authLoading || !user) {
@@ -499,9 +525,17 @@ export default function BuyerDashboardPage() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-lg font-bold text-slate-900">
-                        {farmer.fullName}
-                      </h2>
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900">
+                          {farmer.fullName}
+                        </h2>
+                        <TrustBadge
+                          averageRating={farmer.averageRating}
+                          reviewCount={farmer.reviewCount}
+                          t={t}
+                          className="mt-1"
+                        />
+                      </div>
                       <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-[#15803D]">
                         {farmer.activeCropsCount} {bp.farmerCard.activeCrops}
                       </span>
@@ -618,6 +652,8 @@ export default function BuyerDashboardPage() {
                     void handleBuyerAction(tr, "ACCEPT_COUNTER")
                   }
                   onBuyerCancel={(tr) => void handleBuyerAction(tr, "CANCEL")}
+                  onRate={(tr) => setRatingTarget(tr)}
+                  onExportPdf={(tr) => setPdfTrade(tr)}
                 />
               ))}
             </div>
@@ -636,6 +672,28 @@ export default function BuyerDashboardPage() {
             setOfferFarmer(null);
           }}
           onSubmit={handleCreateOffer}
+        />
+      )}
+
+      {ratingTarget && (
+        <RatingModal
+          targetType="TRADE"
+          targetId={ratingTarget.id}
+          recipientName={ratingTarget.farmerName}
+          t={t}
+          onClose={() => setRatingTarget(null)}
+          onSubmit={handleSubmitReview}
+        />
+      )}
+
+      {pdfTrade && (
+        <PrintableDocumentModal
+          documentData={{
+            kind: "TRADE_AGREEMENT",
+            trade: pdfTrade,
+          }}
+          initialLanguage={language}
+          onClose={() => setPdfTrade(null)}
         />
       )}
     </section>

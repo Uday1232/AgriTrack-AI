@@ -17,6 +17,9 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { BookConsultationModal } from "@/components/expert/BookConsultationModal";
 import { ConsultationRequestCard } from "@/components/expert/ConsultationRequestCard";
 import { formatInr } from "@/components/farmer/formatters";
+import { PrintableDocumentModal } from "@/components/pdf/PrintableDocumentModal";
+import { RatingModal } from "@/components/reviews/RatingModal";
+import { TrustBadge } from "@/components/reviews/TrustBadge";
 import {
   ApiError,
   cancelConsultation,
@@ -25,11 +28,13 @@ import {
   fetchExpertsDirectory,
   fetchFarmerConsultations,
   fetchFarmerCrops,
+  submitReview,
 } from "@/lib/api";
 import { clearSession, getRoleHomePath, getToken, updateCachedUser } from "@/lib/auth";
 import type {
   ConsultationResponse,
   CreateConsultationPayload,
+  CreateReviewPayload,
   CropResponse,
   ExpertSummaryResponse,
   UserSummary,
@@ -57,6 +62,8 @@ export default function FarmerConsultationsPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bookingExpert, setBookingExpert] = useState<ExpertSummaryResponse | null>(null);
+  const [ratingTarget, setRatingTarget] = useState<ConsultationResponse | null>(null);
+  const [pdfConsultation, setPdfConsultation] = useState<ConsultationResponse | null>(null);
   const [bookedBanner, setBookedBanner] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
@@ -180,6 +187,25 @@ export default function FarmerConsultationsPage() {
     } finally {
       setBusyId(null);
     }
+  };
+
+  const handleSubmitReview = async (payload: CreateReviewPayload) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    await submitReview(token, payload);
+    if (payload.consultationId) {
+      setConsultations((prev) =>
+        prev.map((item) =>
+          item.id === payload.consultationId
+            ? { ...item, hasReviewedByCurrentUser: true }
+            : item
+        )
+      );
+    }
+    await loadData();
   };
 
   if (authLoading || !user) {
@@ -309,9 +335,16 @@ export default function FarmerConsultationsPage() {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h2 className="text-lg font-bold text-slate-900">
-                          {expert.fullName}
-                        </h2>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-lg font-bold text-slate-900">
+                            {expert.fullName}
+                          </h2>
+                          <TrustBadge
+                            averageRating={expert.averageRating}
+                            reviewCount={expert.reviewCount}
+                            t={t}
+                          />
+                        </div>
                         <p className="mt-0.5 text-xs font-semibold text-[#15803D]">
                           {expert.specialization}
                         </p>
@@ -397,6 +430,8 @@ export default function FarmerConsultationsPage() {
               t={t}
               busy={busyId === item.id}
               onCancel={(c) => void handleCancelConsultation(c)}
+              onRate={(c) => setRatingTarget(c)}
+              onExportPdf={(c) => setPdfConsultation(c)}
             />
           ))}
         </div>
@@ -409,6 +444,28 @@ export default function FarmerConsultationsPage() {
           t={t}
           onClose={() => setBookingExpert(null)}
           onSubmit={handleBookConsultation}
+        />
+      )}
+
+      {ratingTarget && (
+        <RatingModal
+          targetType="CONSULTATION"
+          targetId={ratingTarget.id}
+          recipientName={ratingTarget.expertName}
+          t={t}
+          onClose={() => setRatingTarget(null)}
+          onSubmit={handleSubmitReview}
+        />
+      )}
+
+      {pdfConsultation && (
+        <PrintableDocumentModal
+          documentData={{
+            kind: "CONSULTATION_ADVICE",
+            consultation: pdfConsultation,
+          }}
+          initialLanguage={language}
+          onClose={() => setPdfConsultation(null)}
         />
       )}
     </section>

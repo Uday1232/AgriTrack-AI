@@ -9,14 +9,18 @@ import {
   FarmerCounterModal,
   TradeRequestCard,
 } from "@/components/marketplace/TradeRequestCard";
+import { PrintableDocumentModal } from "@/components/pdf/PrintableDocumentModal";
+import { RatingModal } from "@/components/reviews/RatingModal";
 import {
   ApiError,
   decideTradeRequestAsFarmer,
   fetchCurrentUser,
   fetchFarmerTradeRequests,
+  submitReview,
 } from "@/lib/api";
 import { clearSession, getRoleHomePath, getToken, updateCachedUser } from "@/lib/auth";
 import type {
+  CreateReviewPayload,
   TradeRequestResponse,
   TradeRequestStatus,
   TradeRequestType,
@@ -37,6 +41,8 @@ export default function FarmerRequestsInboxPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [counterTarget, setCounterTarget] = useState<TradeRequestResponse | null>(null);
+  const [ratingTarget, setRatingTarget] = useState<TradeRequestResponse | null>(null);
+  const [pdfTrade, setPdfTrade] = useState<TradeRequestResponse | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   useEffect(() => {
@@ -150,6 +156,24 @@ export default function FarmerRequestsInboxPage() {
     await loadRequests();
   };
 
+  const handleSubmitReview = async (payload: CreateReviewPayload) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    await submitReview(token, payload);
+    if (payload.tradeRequestId) {
+      setRequests((prev) =>
+        prev.map((item) =>
+          item.id === payload.tradeRequestId
+            ? { ...item, hasReviewedByCurrentUser: true }
+            : item
+        )
+      );
+    }
+  };
+
   if (authLoading || !user) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-4">
@@ -256,6 +280,8 @@ export default function FarmerRequestsInboxPage() {
               onFarmerAccept={(tr) => void handleDecision(tr, "ACCEPT")}
               onFarmerCounter={(tr) => setCounterTarget(tr)}
               onFarmerReject={(tr) => void handleDecision(tr, "REJECT")}
+              onRate={(tr) => setRatingTarget(tr)}
+              onExportPdf={(tr) => setPdfTrade(tr)}
             />
           ))}
         </div>
@@ -267,6 +293,28 @@ export default function FarmerRequestsInboxPage() {
           t={t}
           onClose={() => setCounterTarget(null)}
           onConfirm={handleConfirmCounter}
+        />
+      )}
+
+      {ratingTarget && (
+        <RatingModal
+          targetType="TRADE"
+          targetId={ratingTarget.id}
+          recipientName={ratingTarget.buyerName}
+          t={t}
+          onClose={() => setRatingTarget(null)}
+          onSubmit={handleSubmitReview}
+        />
+      )}
+
+      {pdfTrade && (
+        <PrintableDocumentModal
+          documentData={{
+            kind: "TRADE_AGREEMENT",
+            trade: pdfTrade,
+          }}
+          initialLanguage={language}
+          onClose={() => setPdfTrade(null)}
         />
       )}
     </section>

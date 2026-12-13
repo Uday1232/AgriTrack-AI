@@ -20,6 +20,7 @@ import { CropCard } from "@/components/farmer/CropCard";
 import { CropFormModal } from "@/components/farmer/CropFormModal";
 import { HarvestModal } from "@/components/farmer/HarvestModal";
 import { formatInr } from "@/components/farmer/formatters";
+import { PrintableDocumentModal } from "@/components/pdf/PrintableDocumentModal";
 import {
   ApiError,
   createFarmerCrop,
@@ -72,6 +73,7 @@ export default function FarmerDashboardPage() {
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingCrop, setEditingCrop] = useState<CropResponse | null>(null);
   const [harvestingCrop, setHarvestingCrop] = useState<CropResponse | null>(null);
+  const [pdfCrop, setPdfCrop] = useState<CropResponse | null>(null);
 
   const loadCrops = useCallback(
     async (activeFilter: StatusFilter) => {
@@ -431,6 +433,7 @@ export default function FarmerDashboardPage() {
               }}
               onMarkGrowing={handleMarkGrowing}
               onOpenHarvest={(selected) => setHarvestingCrop(selected)}
+              onExportPdf={(selected) => setPdfCrop(selected)}
               onDelete={handleDeleteCrop}
             />
           ))}
@@ -459,6 +462,19 @@ export default function FarmerDashboardPage() {
           t={t}
           onClose={() => setHarvestingCrop(null)}
           onConfirm={handleConfirmHarvest}
+        />
+      )}
+
+      {/* Printable Crop P&L PDF Modal */}
+      {pdfCrop && (
+        <PrintableDocumentModal
+          documentData={{
+            kind: "CROP_PL",
+            farmerName: user.fullName,
+            crop: pdfCrop,
+          }}
+          initialLanguage={language}
+          onClose={() => setPdfCrop(null)}
         />
       )}
     </section>
