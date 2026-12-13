@@ -7,6 +7,7 @@ import type {
   ConsultationStatus,
   CreateConsultationPayload,
   CreateCropPayload,
+  CreatePriceAlertPayload,
   CreateTradeRequestPayload,
   CropAiPlanResponse,
   CropResponse,
@@ -22,6 +23,9 @@ import type {
   MandiTrendsResponse,
   MarketplaceFarmerSummary,
   MarketplaceListingResponse,
+  NotificationItemResponse,
+  NotificationsInboxResponse,
+  PriceAlertResponse,
   ProblemDetail,
   Role,
   TradeRequestResponse,
@@ -516,5 +520,68 @@ export function decideTradeRequestAsFarmer(
     method: "PATCH",
     headers: authHeaders(token),
     body: JSON.stringify(payload),
+  });
+}
+
+export function fetchNotifications(
+  token: string,
+  unreadOnly = false
+): Promise<NotificationsInboxResponse> {
+  const qs = unreadOnly ? "?unreadOnly=true" : "";
+  return request<NotificationsInboxResponse>(`/api/v1/notifications${qs}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function markNotificationRead(
+  token: string,
+  notificationId: string
+): Promise<NotificationItemResponse> {
+  return request<NotificationItemResponse>(`/api/v1/notifications/${notificationId}/read`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+  });
+}
+
+export function markAllNotificationsRead(token: string): Promise<NotificationsInboxResponse> {
+  return request<NotificationsInboxResponse>("/api/v1/notifications/read-all", {
+    method: "PATCH",
+    headers: authHeaders(token),
+  });
+}
+
+export function createPriceAlert(
+  token: string,
+  payload: CreatePriceAlertPayload
+): Promise<PriceAlertResponse> {
+  return request<PriceAlertResponse>("/api/v1/farmer/price-alerts", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchPriceAlerts(token: string): Promise<PriceAlertResponse[]> {
+  return request<PriceAlertResponse[]>("/api/v1/farmer/price-alerts", {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function togglePriceAlert(
+  token: string,
+  alertId: string
+): Promise<PriceAlertResponse> {
+  return request<PriceAlertResponse>(`/api/v1/farmer/price-alerts/${alertId}/toggle`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+  });
+}
+
+export function deletePriceAlert(token: string, alertId: string): Promise<void> {
+  return request<void>(`/api/v1/farmer/price-alerts/${alertId}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
   });
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe, Handshake, LogOut, Sprout, Stethoscope, Store, TrendingUp } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { NotificationBell } from "./NotificationBell";
 import { clearSession, getCachedUser } from "@/lib/auth";
 import type { UserSummary } from "@/lib/types";
 
@@ -167,6 +168,8 @@ export function Navbar() {
                   </Link>
                 </>
               )}
+
+              <NotificationBell />
 
               <button
                 type="button"

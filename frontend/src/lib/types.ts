@@ -409,3 +409,42 @@ export interface TradeRequestResponse {
   createdAt: string;
   updatedAt: string;
 }
+
+export type NotificationType =
+  | "PRICE_ALERT"
+  | "TRADE_OFFER"
+  | "TRADE_UPDATE"
+  | "CONSULTATION_UPDATE";
+
+export interface NotificationItemResponse {
+  id: string;
+  title: string;
+  message: string;
+  notificationType: NotificationType;
+  linkPath: string | null;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface NotificationsInboxResponse {
+  notifications: NotificationItemResponse[];
+  unreadCount: number;
+}
+
+export interface CreatePriceAlertPayload {
+  commodity: string;
+  state?: string | null;
+  district?: string | null;
+  targetModalPrice: number;
+}
+
+export interface PriceAlertResponse {
+  id: string;
+  commodity: string;
+  state: string | null;
+  district: string | null;
+  targetModalPrice: number;
+  active: boolean;
+  lastTriggeredAt: string | null;
+  createdAt: string;
+}

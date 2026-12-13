@@ -5,6 +5,7 @@ import com.agritrack.auth.User;
 import com.agritrack.auth.UserRepository;
 import com.agritrack.common.exception.BadRequestException;
 import com.agritrack.common.exception.ResourceNotFoundException;
+import com.agritrack.common.notification.event.ConsultationNotificationEvent;
 import com.agritrack.expert.dto.CompleteConsultationRequest;
 import com.agritrack.expert.dto.ConsultationDecisionRequest;
 import com.agritrack.expert.dto.ConsultationResponse;
@@ -22,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,17 +41,20 @@ public class ConsultationService {
     private final ExpertProfileRepository expertProfileRepository;
     private final FarmerCropRepository farmerCropRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ConsultationService(
             ConsultationRepository consultationRepository,
             ExpertProfileRepository expertProfileRepository,
             FarmerCropRepository farmerCropRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.consultationRepository = consultationRepository;
         this.expertProfileRepository = expertProfileRepository;
         this.farmerCropRepository = farmerCropRepository;
         this.userRepository = userRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -78,7 +83,16 @@ public class ConsultationService {
         consultation.setStatus(ConsultationStatus.REQUESTED);
 
         Consultation saved = consultationRepository.save(consultation);
-        return toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+
+        eventPublisher.publishEvent(new ConsultationNotificationEvent(
+                saved.getExpertId(),
+                "New consultation request: " + saved.getIssueTitle(),
+                response.farmerName() + " requested guidance on \"" + saved.getIssueTitle() + "\".",
+                "/expert"
+        ));
+
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -103,7 +117,16 @@ public class ConsultationService {
         consultation.setStatus(ConsultationStatus.CANCELLED);
         consultation.setVideoRoomId(null);
         Consultation saved = consultationRepository.save(consultation);
-        return toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+
+        eventPublisher.publishEvent(new ConsultationNotificationEvent(
+                saved.getExpertId(),
+                "Consultation cancelled: " + saved.getIssueTitle(),
+                response.farmerName() + " cancelled the consultation request for \"" + saved.getIssueTitle() + "\".",
+                "/expert"
+        ));
+
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -146,7 +169,22 @@ public class ConsultationService {
         }
 
         Consultation saved = consultationRepository.save(consultation);
-        return toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+
+        String title = decision == ConsultationStatus.APPROVED
+                ? "Consultation approved: " + saved.getIssueTitle()
+                : "Consultation declined: " + saved.getIssueTitle();
+        String msg = decision == ConsultationStatus.APPROVED
+                ? response.expertName() + " approved your consultation for \"" + saved.getIssueTitle() + "\"."
+                : response.expertName() + " declined your consultation request for \"" + saved.getIssueTitle() + "\".";
+        eventPublisher.publishEvent(new ConsultationNotificationEvent(
+                saved.getFarmerId(),
+                title,
+                msg,
+                "/farmer/consultations"
+        ));
+
+        return response;
     }
 
     @Transactional
@@ -170,7 +208,16 @@ public class ConsultationService {
         consultation.setRecommendedActions(trimToNull(request.recommendedActions()));
 
         Consultation saved = consultationRepository.save(consultation);
-        return toResponses(List.of(saved)).getFirst();
+        ConsultationResponse response = toResponses(List.of(saved)).getFirst();
+
+        eventPublisher.publishEvent(new ConsultationNotificationEvent(
+                saved.getFarmerId(),
+                "Advice notes saved: " + saved.getIssueTitle(),
+                response.expertName() + " completed your consultation and saved digital advice notes.",
+                "/farmer/consultations"
+        ));
+
+        return response;
     }
 
     @Transactional(readOnly = true)

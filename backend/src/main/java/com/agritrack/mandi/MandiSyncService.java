@@ -1,5 +1,6 @@
 package com.agritrack.mandi;
 
+import com.agritrack.common.notification.event.MandiSyncCompletedEvent;
 import com.agritrack.mandi.AgmarknetClient.AgmarknetRecord;
 import com.agritrack.mandi.dto.MandiSyncResponse;
 import java.time.Duration;
@@ -12,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -28,6 +30,7 @@ public class MandiSyncService {
     private final MandiPriceRepository mandiPriceRepository;
     private final CacheManager cacheManager;
     private final TransactionTemplate transactionTemplate;
+    private final ApplicationEventPublisher eventPublisher;
     private final long cooldownSeconds;
     private final AtomicReference<Instant> lastSyncAttempt = new AtomicReference<>();
 
@@ -36,12 +39,14 @@ public class MandiSyncService {
             MandiPriceRepository mandiPriceRepository,
             CacheManager cacheManager,
             TransactionTemplate transactionTemplate,
+            ApplicationEventPublisher eventPublisher,
             @Value("${app.mandi.sync.cooldown-seconds:60}") long cooldownSeconds
     ) {
         this.agmarknetClient = agmarknetClient;
         this.mandiPriceRepository = mandiPriceRepository;
         this.cacheManager = cacheManager;
         this.transactionTemplate = transactionTemplate;
+        this.eventPublisher = eventPublisher;
         this.cooldownSeconds = cooldownSeconds;
     }
 
@@ -116,6 +121,7 @@ public class MandiSyncService {
                             now
                     );
                 }
+                eventPublisher.publishEvent(new MandiSyncCompletedEvent(List.copyOf(records), now));
             });
 
             evictAllMandiCaches();

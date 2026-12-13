@@ -47,20 +47,20 @@ public class MandiSeedInitializer implements ApplicationRunner {
                 new SeedTemplate("Maharashtra", "Nashik", "Pimpalgaon APMC", "Onion", "Pole", "FAQ", 2240, 22),
                 new SeedTemplate("Maharashtra", "Pune", "Pune APMC", "Tomato", "Hybrid", "Grade A", 1680, 18),
                 new SeedTemplate("Maharashtra", "Pune", "Pune APMC", "Onion", "Garva", "FAQ", 2090, 15),
-                new SeedTemplate("Maharashtra", "Ahmednagar", "Shrirampur APMC", "Soybean", "Yellow", "FAQ", 4580, 15),
+                new SeedTemplate("Maharashtra", "Ahmednagar", "Shrirampur APMC", "Soybean", "Yellow", "FAQ", 7210, 15),
                 new SeedTemplate("Maharashtra", "Ahmednagar", "Shrirampur APMC", "Pomegranate", "Bhagwa", "Grade A", 9200, 45),
                 new SeedTemplate("Maharashtra", "Nashik", "Nashik APMC", "Grapes", "Thompson Seedless", "Export", 6400, 35),
-                new SeedTemplate("Maharashtra", "Nagpur", "Nagpur Kalamna APMC", "Cotton", "H-4", "Medium Staple", 7150, 25),
-                new SeedTemplate("Maharashtra", "Nagpur", "Nagpur Kalamna APMC", "Soybean", "Yellow", "FAQ", 4640, 18),
+                new SeedTemplate("Maharashtra", "Nagpur", "Nagpur Kalamna APMC", "Cotton", "H-4", "Medium Staple", 9120, 25),
+                new SeedTemplate("Maharashtra", "Nagpur", "Nagpur Kalamna APMC", "Soybean", "Yellow", "FAQ", 7250, 18),
 
                 // Other major agricultural states
-                new SeedTemplate("Madhya Pradesh", "Indore", "Indore Mandi", "Soybean", "JS-335", "FAQ", 4710, 16),
+                new SeedTemplate("Madhya Pradesh", "Indore", "Indore Mandi", "Soybean", "JS-335", "FAQ", 7290, 16),
                 new SeedTemplate("Madhya Pradesh", "Indore", "Indore Mandi", "Wheat", "Lokwan", "FAQ", 2680, 10),
                 new SeedTemplate("Punjab", "Ludhiana", "Ludhiana Grain Market", "Wheat", "HD-2967", "FAQ", 2425, 8),
                 new SeedTemplate("Punjab", "Ludhiana", "Ludhiana Grain Market", "Paddy", "Basmati 1121", "Grade A", 3850, 20),
-                new SeedTemplate("Karnataka", "Hubballi", "Hubballi APMC", "Cotton", "DCH-32", "Long Staple", 7420, 25),
+                new SeedTemplate("Karnataka", "Hubballi", "Hubballi APMC", "Cotton", "DCH-32", "Long Staple", 9240, 25),
                 new SeedTemplate("Karnataka", "Kolar", "Kolar APMC", "Tomato", "Desi", "Grade A", 1590, 20),
-                new SeedTemplate("Gujarat", "Rajkot", "Rajkot APMC", "Cotton", "Shankar-6", "FAQ", 7290, 22),
+                new SeedTemplate("Gujarat", "Rajkot", "Rajkot APMC", "Cotton", "Shankar-6", "FAQ", 9150, 22),
                 new SeedTemplate("Gujarat", "Gondal", "Gondal APMC", "Onion", "Red", "FAQ", 1980, 16),
                 new SeedTemplate("Uttar Pradesh", "Agra", "Agra Mandi", "Wheat", "Dara", "FAQ", 2510, 10),
                 new SeedTemplate("Uttar Pradesh", "Agra", "Agra Mandi", "Paddy", "Common", "FAQ", 2320, 12)
@@ -75,10 +75,10 @@ public class MandiSeedInitializer implements ApplicationRunner {
                 SeedTemplate tpl = templates.get(idx);
                 int wave = ((trendStep + idx) % 4 - 1) * tpl.dailyStep();
                 BigDecimal modal = BigDecimal.valueOf(tpl.baseModal() + (long) trendStep * (tpl.dailyStep() / 2L) + wave)
-                        .setScale(2, RoundingMode.HALF_UP);
-                BigDecimal spread = modal.multiply(BigDecimal.valueOf(0.12)).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal min = modal.subtract(spread).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal max = modal.add(spread).setScale(2, RoundingMode.HALF_UP);
+                        .setScale(0, RoundingMode.HALF_UP);
+                BigDecimal spread = modal.multiply(BigDecimal.valueOf(0.12)).setScale(0, RoundingMode.HALF_UP);
+                BigDecimal min = modal.subtract(spread).max(BigDecimal.ZERO).setScale(0, RoundingMode.HALF_UP);
+                BigDecimal max = modal.add(spread).setScale(0, RoundingMode.HALF_UP);
 
                 MandiPrice price = new MandiPrice();
                 price.setState(tpl.state());

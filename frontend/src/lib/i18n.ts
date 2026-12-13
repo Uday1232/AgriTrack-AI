@@ -225,6 +225,43 @@ export interface Dictionary {
       loadError: string;
       retry: string;
     };
+    alerts: {
+      setPriceAlert: string;
+      myPriceAlerts: string;
+      activeCountSuffix: string;
+      allStatesOption: string;
+      allDistrictsOption: string;
+      statusActive: string;
+      statusPaused: string;
+      targetPrefix: string;
+      perQuintal: string;
+      neverTriggered: string;
+      lastTriggered: string;
+      pause: string;
+      resume: string;
+      delete: string;
+      emptyTitle: string;
+      emptyDesc: string;
+      modal: {
+        title: string;
+        subtitle: string;
+        commodityLabel: string;
+        commodityPlaceholder: string;
+        stateLabel: string;
+        districtLabel: string;
+        targetPriceLabel: string;
+        targetPricePlaceholder: string;
+        validationError: string;
+        submit: string;
+        submitting: string;
+        cancel: string;
+      };
+      feedback: {
+        created: string;
+        actionError: string;
+        loadError: string;
+      };
+    };
   };
   aiPlan: {
     backToCrops: string;
@@ -503,6 +540,19 @@ export interface Dictionary {
       retry: string;
     };
   };
+  notifications: {
+    bellAriaLabel: string;
+    title: string;
+    unreadLabel: string;
+    markAllRead: string;
+    markingAll: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    justNow: string;
+    minutesAgoSuffix: string;
+    hoursAgoSuffix: string;
+    daysAgoSuffix: string;
+  };
 }
 
 export const dictionaries: Record<LanguagePreference, Dictionary> = {
@@ -770,6 +820,46 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       feedback: {
         loadError: "Could not load mandi rates right now.",
         retry: "Retry",
+      },
+      alerts: {
+        setPriceAlert: "Set Price Alert",
+        myPriceAlerts: "My Price Alerts",
+        activeCountSuffix: "active",
+        allStatesOption: "All States",
+        allDistrictsOption: "All Districts",
+        statusActive: "Active",
+        statusPaused: "Paused",
+        targetPrefix: "Target ≥",
+        perQuintal: "/qtl",
+        neverTriggered: "Not triggered yet",
+        lastTriggered: "Last triggered",
+        pause: "Pause",
+        resume: "Resume",
+        delete: "Delete",
+        emptyTitle: "No price alerts set yet",
+        emptyDesc:
+          "Get notified automatically whenever a mandi's modal rate reaches your target price.",
+        modal: {
+          title: "Set Mandi Price Alert",
+          subtitle:
+            "Receive an inbox alert whenever a live sync reaches your target modal rate.",
+          commodityLabel: "Commodity / Crop",
+          commodityPlaceholder: "e.g. Onion, Soybean, Cotton",
+          stateLabel: "State (Optional)",
+          districtLabel: "District (Optional)",
+          targetPriceLabel: "Target Modal Price (₹ / Quintal)",
+          targetPricePlaceholder: "e.g. 2500",
+          validationError:
+            "Please enter a commodity name and a target price of at least ₹1/qtl.",
+          submit: "Create Price Alert",
+          submitting: "Saving...",
+          cancel: "Cancel",
+        },
+        feedback: {
+          created: "Price alert saved! You will be notified when rates reach your target.",
+          actionError: "Could not update price alert. Please try again.",
+          loadError: "Could not load your price alerts.",
+        },
       },
     },
     aiPlan: {
@@ -1069,6 +1159,19 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         retry: "Retry",
       },
     },
+    notifications: {
+      bellAriaLabel: "Notifications",
+      title: "Notifications",
+      unreadLabel: "unread",
+      markAllRead: "Mark all read",
+      markingAll: "Marking...",
+      emptyTitle: "You're all caught up",
+      emptyDesc: "Price alerts, buyer offers, and consultation updates will show up here.",
+      justNow: "Just now",
+      minutesAgoSuffix: "m ago",
+      hoursAgoSuffix: "h ago",
+      daysAgoSuffix: "d ago",
+    },
   },
   MR: {
     brand: "AgriTrack AI",
@@ -1334,6 +1437,46 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       feedback: {
         loadError: "सध्या मंडी दर लोड करता आले नाहीत.",
         retry: "पुन्हा प्रयत्न करा",
+      },
+      alerts: {
+        setPriceAlert: "दर अलर्ट सेट करा",
+        myPriceAlerts: "माझे दर अलर्ट्स",
+        activeCountSuffix: "सक्रिय",
+        allStatesOption: "सर्व राज्ये",
+        allDistrictsOption: "सर्व जिल्हे",
+        statusActive: "सक्रिय",
+        statusPaused: "थांबवलेले",
+        targetPrefix: "लक्ष्य ≥",
+        perQuintal: "/क्विंटल",
+        neverTriggered: "अद्याप सूचना नाही",
+        lastTriggered: "शेवटची सूचना",
+        pause: "थांबवा",
+        resume: "सुरू करा",
+        delete: "हटवा",
+        emptyTitle: "अद्याप कोणतेही दर अलर्ट सेट केलेले नाहीत",
+        emptyDesc:
+          "कोणत्याही मंडीत दर तुमच्या अपेक्षित दरापेक्षा जास्त झाल्यास त्वरित सूचना मिळवा.",
+        modal: {
+          title: "मंडी दर अलर्ट सेट करा",
+          subtitle:
+            "ताज्या मंडी दरात तुमचा अपेक्षित दर पूर्ण झाल्यास इनबॉक्समध्ये सूचना मिळेल.",
+          commodityLabel: "शेतीमाल / पीक",
+          commodityPlaceholder: "उदा. कांदा, सोयाबीन, कापूस",
+          stateLabel: "राज्य (ऐच्छिक)",
+          districtLabel: "जिल्हा (ऐच्छिक)",
+          targetPriceLabel: "लक्ष्य सर्वसाधारण दर (₹ / क्विंटल)",
+          targetPricePlaceholder: "उदा. 2500",
+          validationError:
+            "कृपया पिकाचे नाव आणि किमान ₹1/क्विंटल लक्ष्य दर प्रविष्ट करा.",
+          submit: "अलर्ट तयार करा",
+          submitting: "जतन होत आहे...",
+          cancel: "रद्द करा",
+        },
+        feedback: {
+          created: "दर अलर्ट जतन झाला! दर लक्ष्यापर्यंत पोहोचताच तुम्हाला सूचना मिळेल.",
+          actionError: "दर अलर्ट अद्यतनित करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
+          loadError: "तुमचे दर अलर्ट लोड करता आले नाहीत.",
+        },
       },
     },
     aiPlan: {
@@ -1632,6 +1775,19 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         actionError: "ही कृती पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
         retry: "पुन्हा प्रयत्न करा",
       },
+    },
+    notifications: {
+      bellAriaLabel: "सूचना",
+      title: "सूचना",
+      unreadLabel: "न वाचलेल्या",
+      markAllRead: "सर्व वाचल्याचे नोंदवा",
+      markingAll: "नोंदवत आहे...",
+      emptyTitle: "सर्व सूचना वाचल्या आहेत",
+      emptyDesc: "दर अलर्ट्स, व्यापारी प्रस्ताव आणि तज्ज्ञ सल्ला सूचना येथे दिसतील.",
+      justNow: "आत्ताच",
+      minutesAgoSuffix: " मि. पूर्वी",
+      hoursAgoSuffix: " ता. पूर्वी",
+      daysAgoSuffix: " दि. पूर्वी",
     },
   },
 };

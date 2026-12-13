@@ -5,6 +5,8 @@ import com.agritrack.auth.User;
 import com.agritrack.auth.UserRepository;
 import com.agritrack.common.exception.BadRequestException;
 import com.agritrack.common.exception.ResourceNotFoundException;
+import com.agritrack.common.notification.NotificationType;
+import com.agritrack.common.notification.event.TradeNotificationEvent;
 import com.agritrack.farmer.CropStatus;
 import com.agritrack.farmer.FarmerCrop;
 import com.agritrack.farmer.FarmerCropRepository;
@@ -25,6 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -44,15 +47,18 @@ public class MarketplaceService {
     private final TradeRequestRepository tradeRequestRepository;
     private final FarmerCropRepository farmerCropRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public MarketplaceService(
             TradeRequestRepository tradeRequestRepository,
             FarmerCropRepository farmerCropRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.tradeRequestRepository = tradeRequestRepository;
         this.farmerCropRepository = farmerCropRepository;
         this.userRepository = userRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -222,7 +228,21 @@ public class MarketplaceService {
         entity.setStatus(TradeRequestStatus.PENDING);
 
         TradeRequest saved = tradeRequestRepository.save(entity);
-        return toResponses(List.of(saved)).getFirst();
+        TradeRequestResponse response = toResponses(List.of(saved)).getFirst();
+
+        String offerKind = saved.getRequestType() == TradeRequestType.READY_STOCK
+                ? "Purchase offer"
+                : "Production demand";
+        eventPublisher.publishEvent(new TradeNotificationEvent(
+                saved.getFarmerId(),
+                NotificationType.TRADE_OFFER,
+                offerKind + " for " + saved.getCropName(),
+                response.buyerName() + " offered ₹" + saved.getOfferedPricePerQuintal()
+                        + "/qtl for " + saved.getQuantityQuintal() + " qtl of " + saved.getCropName() + ".",
+                "/farmer/requests"
+        ));
+
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -275,7 +295,23 @@ public class MarketplaceService {
         }
 
         TradeRequest saved = tradeRequestRepository.save(trade);
-        return toResponses(List.of(saved)).getFirst();
+        TradeRequestResponse response = toResponses(List.of(saved)).getFirst();
+
+        String title = payload.action() == BuyerCounterActionPayload.BuyerAction.ACCEPT_COUNTER
+                ? "Counter-offer accepted for " + saved.getCropName()
+                : "Trade request cancelled for " + saved.getCropName();
+        String msg = payload.action() == BuyerCounterActionPayload.BuyerAction.ACCEPT_COUNTER
+                ? response.buyerName() + " accepted your counter-offer at ₹" + saved.getAgreedPricePerQuintal() + "/qtl."
+                : response.buyerName() + " cancelled their trade request for " + saved.getCropName() + ".";
+        eventPublisher.publishEvent(new TradeNotificationEvent(
+                saved.getFarmerId(),
+                NotificationType.TRADE_UPDATE,
+                title,
+                msg,
+                "/farmer/requests"
+        ));
+
+        return response;
     }
 
     @Transactional
@@ -329,7 +365,34 @@ public class MarketplaceService {
         }
 
         TradeRequest saved = tradeRequestRepository.save(trade);
-        return toResponses(List.of(saved)).getFirst();
+        TradeRequestResponse response = toResponses(List.of(saved)).getFirst();
+
+        String title;
+        String msg;
+        switch (payload.action()) {
+            case ACCEPT -> {
+                title = "Trade offer accepted for " + saved.getCropName();
+                msg = response.farmerName() + " accepted your offer at ₹" + saved.getAgreedPricePerQuintal() + "/qtl.";
+            }
+            case COUNTER -> {
+                title = "Counter-offer received for " + saved.getCropName();
+                msg = response.farmerName() + " proposed ₹" + saved.getCounterPricePerQuintal() + "/qtl for " + saved.getCropName() + ".";
+            }
+            case REJECT -> {
+                title = "Trade offer declined for " + saved.getCropName();
+                msg = response.farmerName() + " declined your request for " + saved.getCropName() + ".";
+            }
+            default -> throw new IllegalStateException("Unexpected action: " + payload.action());
+        }
+        eventPublisher.publishEvent(new TradeNotificationEvent(
+                saved.getBuyerId(),
+                NotificationType.TRADE_UPDATE,
+                title,
+                msg,
+                "/buyer"
+        ));
+
+        return response;
     }
 
     private List<TradeRequestResponse> listTradeRequests(

@@ -6,6 +6,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   BarChart3,
+  BellPlus,
   IndianRupee,
   Store,
   TrendingUp,
@@ -15,19 +16,26 @@ import { formatInr } from "@/components/farmer/formatters";
 import { MandiFilterBar } from "@/components/mandi/MandiFilterBar";
 import { MandiPricesView } from "@/components/mandi/MandiPricesView";
 import { MandiTrendChart } from "@/components/mandi/MandiTrendChart";
+import { PriceAlertsPanel } from "@/components/mandi/PriceAlertsPanel";
 import {
   ApiError,
+  createPriceAlert,
+  deletePriceAlert,
   fetchCurrentUser,
   fetchMandiFilters,
   fetchMandiPrices,
   fetchMandiTrends,
+  fetchPriceAlerts,
   syncMandiPrices,
+  togglePriceAlert,
 } from "@/lib/api";
 import { clearSession, getToken, updateCachedUser } from "@/lib/auth";
 import type {
+  CreatePriceAlertPayload,
   MandiFiltersResponse,
   MandiPricesPageResponse,
   MandiTrendsResponse,
+  PriceAlertResponse,
   UserSummary,
 } from "@/lib/types";
 
@@ -68,6 +76,11 @@ export default function MandiExplorerPage() {
     text: string;
   } | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+  const [alerts, setAlerts] = useState<PriceAlertResponse[]>([]);
+  const [alertsLoading, setAlertsLoading] = useState(false);
+  const [alertsError, setAlertsError] = useState<string | null>(null);
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -198,6 +211,29 @@ export default function MandiExplorerPage() {
     }
   }, [authLoading, user, loadTrends]);
 
+  const loadPriceAlerts = useCallback(async () => {
+    const token = getToken();
+    if (!token) return;
+    setAlertsLoading(true);
+    setAlertsError(null);
+    try {
+      const data = await fetchPriceAlerts(token);
+      setAlerts(data);
+    } catch (err) {
+      setAlertsError(
+        err instanceof ApiError ? err.message : t.mandi.alerts.feedback.loadError
+      );
+    } finally {
+      setAlertsLoading(false);
+    }
+  }, [t.mandi.alerts.feedback.loadError]);
+
+  useEffect(() => {
+    if (!authLoading && user?.role === "FARMER") {
+      void loadPriceAlerts();
+    }
+  }, [authLoading, user, loadPriceAlerts]);
+
   const handleStateChange = (nextState: string) => {
     setSelectedState(nextState);
     setSelectedDistrict("");
@@ -245,7 +281,13 @@ export default function MandiExplorerPage() {
       } else {
         setSyncBanner({ tone: "info", text: t.mandi.sync.fallback });
       }
-      await Promise.all([loadFilters(selectedState), loadPrices(), loadTrends()]);
+      await Promise.all([
+        loadFilters(selectedState),
+        loadPrices(),
+        loadTrends(),
+        user?.role === "FARMER" ? loadPriceAlerts() : Promise.resolve(),
+      ]);
+      window.dispatchEvent(new Event("agritrack:notifications-refresh"));
     } catch (err) {
       setSyncBanner({
         tone: "info",
@@ -253,6 +295,58 @@ export default function MandiExplorerPage() {
       });
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const handleCreatePriceAlert = async (payload: CreatePriceAlertPayload) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    try {
+      const created = await createPriceAlert(token, payload);
+      setAlerts((prev) => [created, ...prev]);
+      setAlertsError(null);
+      setSyncBanner({ tone: "success", text: t.mandi.alerts.feedback.created });
+    } catch (err) {
+      const msg =
+        err instanceof ApiError ? err.message : t.mandi.alerts.feedback.actionError;
+      throw new Error(msg);
+    }
+  };
+
+  const handleTogglePriceAlert = async (alertId: string) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    try {
+      const updated = await togglePriceAlert(token, alertId);
+      setAlerts((prev) => prev.map((a) => (a.id === alertId ? updated : a)));
+      setAlertsError(null);
+    } catch (err) {
+      setAlertsError(
+        err instanceof ApiError ? err.message : t.mandi.alerts.feedback.actionError
+      );
+    }
+  };
+
+  const handleDeletePriceAlert = async (alertId: string) => {
+    const token = getToken();
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+    try {
+      await deletePriceAlert(token, alertId);
+      setAlerts((prev) => prev.filter((a) => a.id !== alertId));
+      setAlertsError(null);
+    } catch (err) {
+      setAlertsError(
+        err instanceof ApiError ? err.message : t.mandi.alerts.feedback.actionError
+      );
     }
   };
 
@@ -287,6 +381,16 @@ export default function MandiExplorerPage() {
             </h1>
             <p className="mt-1 text-sm text-slate-600">{t.mandi.subtitle}</p>
           </div>
+          {user.role === "FARMER" && (
+            <button
+              type="button"
+              onClick={() => setAlertModalOpen(true)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-amber-700"
+            >
+              <BellPlus className="h-4 w-4" />
+              {t.mandi.alerts.setPriceAlert}
+            </button>
+          )}
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -383,6 +487,28 @@ export default function MandiExplorerPage() {
         >
           {syncBanner.text}
         </div>
+      )}
+
+      {/* Farmer Price Alerts Panel */}
+      {user.role === "FARMER" && (
+        <PriceAlertsPanel
+          alerts={alerts}
+          loading={alertsLoading}
+          error={alertsError}
+          commodities={filtersData.commodities}
+          states={filtersData.states}
+          districts={filtersData.districts}
+          modalOpen={alertModalOpen}
+          onCloseModal={() => setAlertModalOpen(false)}
+          defaultCommodity={selectedCommodity || DEFAULT_TREND_COMMODITY}
+          defaultState={selectedState}
+          defaultDistrict={selectedDistrict}
+          language={language}
+          t={t}
+          onCreateAlert={handleCreatePriceAlert}
+          onToggleAlert={handleTogglePriceAlert}
+          onDeleteAlert={handleDeletePriceAlert}
+        />
       )}
 
       {/* Price Trend Strip */}
