@@ -49,7 +49,7 @@ const EMPTY_FILTERS: MandiFiltersResponse = {
 };
 
 export default function MandiExplorerPage() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, syncLanguageIfUnset, t } = useLanguage();
   const router = useRouter();
   const initializedLanguageRef = useRef(false);
 
@@ -104,7 +104,7 @@ export default function MandiExplorerPage() {
         updateCachedUser(me);
         if (!initializedLanguageRef.current) {
           initializedLanguageRef.current = true;
-          setLanguage(me.preferredLanguage);
+          syncLanguageIfUnset(me.preferredLanguage);
         }
         setUser(me);
         setAuthLoading(false);
@@ -118,7 +118,7 @@ export default function MandiExplorerPage() {
     return () => {
       active = false;
     };
-  }, [router, setLanguage]);
+  }, [router, syncLanguageIfUnset]);
 
   const loadFilters = useCallback(
     async (stateFilter: string) => {
@@ -365,95 +365,96 @@ export default function MandiExplorerPage() {
   const avgModal = summary?.avgModalPrice ?? 0;
 
   return (
-    <section className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
-      {/* Header + 4 KPI Cards */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#15803D]">
-              <TrendingUp className="h-3.5 w-3.5" />
-              {pricesPage?.dataSource === "LIVE"
-                ? t.mandi.sourceLive
-                : t.mandi.sourceSeed}
-            </span>
-            <h1 className="mt-2.5 text-2xl font-bold text-slate-900 sm:text-3xl">
-              {t.mandi.title}
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">{t.mandi.subtitle}</p>
+    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+      {/* Minimal Open Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
+            <TrendingUp className="h-3.5 w-3.5" />
+            {pricesPage?.dataSource === "LIVE"
+              ? t.mandi.sourceLive
+              : t.mandi.sourceSeed}
+          </span>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {t.mandi.title}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">{t.mandi.subtitle}</p>
+        </div>
+        {user.role === "FARMER" && (
+          <button
+            type="button"
+            onClick={() => setAlertModalOpen(true)}
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 sm:self-auto"
+          >
+            <BellPlus className="h-4 w-4" />
+            {t.mandi.alerts.setPriceAlert}
+          </button>
+        )}
+      </div>
+
+      {/* 4 Flat KPI Cards */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.mandi.kpis.matchingMarkets}</span>
+            <Store className="h-4 w-4 text-[#15803D]" />
           </div>
-          {user.role === "FARMER" && (
-            <button
-              type="button"
-              onClick={() => setAlertModalOpen(true)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-amber-700"
-            >
-              <BellPlus className="h-4 w-4" />
-              {t.mandi.alerts.setPriceAlert}
-            </button>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900">
+            {totalElements}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.mandi.kpis.highestModal}</span>
+            <ArrowUpRight className="h-4 w-4 text-[#15803D]" />
+          </div>
+          {highest ? (
+            <>
+              <p className="mt-2.5 text-xl font-bold tracking-tight text-[#15803D] sm:text-2xl">
+                {formatInr(highest.modalPrice, language)}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-slate-500">
+                {highest.marketName} · {highest.district}
+              </p>
+            </>
+          ) : (
+            <p className="mt-2.5 text-sm font-medium text-slate-500">
+              {t.mandi.kpis.noData}
+            </p>
           )}
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.mandi.kpis.matchingMarkets}</span>
-              <Store className="h-4 w-4 text-[#15803D]" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{totalElements}</p>
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.mandi.kpis.lowestModal}</span>
+            <ArrowDownRight className="h-4 w-4 text-[#D97706]" />
           </div>
-
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.mandi.kpis.highestModal}</span>
-              <ArrowUpRight className="h-4 w-4 text-[#15803D]" />
-            </div>
-            {highest ? (
-              <>
-                <p className="mt-2 text-xl font-bold text-[#15803D] sm:text-2xl">
-                  {formatInr(highest.modalPrice, language)}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-slate-600">
-                  {highest.marketName} · {highest.district}
-                </p>
-              </>
-            ) : (
-              <p className="mt-2 text-sm font-medium text-slate-500">
-                {t.mandi.kpis.noData}
+          {lowest ? (
+            <>
+              <p className="mt-2.5 text-xl font-bold tracking-tight text-[#D97706] sm:text-2xl">
+                {formatInr(lowest.modalPrice, language)}
               </p>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.mandi.kpis.lowestModal}</span>
-              <ArrowDownRight className="h-4 w-4 text-[#D97706]" />
-            </div>
-            {lowest ? (
-              <>
-                <p className="mt-2 text-xl font-bold text-[#D97706] sm:text-2xl">
-                  {formatInr(lowest.modalPrice, language)}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-slate-600">
-                  {lowest.marketName} · {lowest.district}
-                </p>
-              </>
-            ) : (
-              <p className="mt-2 text-sm font-medium text-slate-500">
-                {t.mandi.kpis.noData}
+              <p className="mt-0.5 truncate text-xs text-slate-500">
+                {lowest.marketName} · {lowest.district}
               </p>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.mandi.kpis.averageModal}</span>
-              <IndianRupee className="h-4 w-4 text-[#15803D]" />
-            </div>
-            <p className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
-              {formatInr(avgModal, language)}
+            </>
+          ) : (
+            <p className="mt-2.5 text-sm font-medium text-slate-500">
+              {t.mandi.kpis.noData}
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">{t.mandi.kpis.perQuintal}</p>
+          )}
+        </div>
+
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.mandi.kpis.averageModal}</span>
+            <IndianRupee className="h-4 w-4 text-[#15803D]" />
           </div>
+          <p className="mt-2.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            {formatInr(avgModal, language)}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500">{t.mandi.kpis.perQuintal}</p>
         </div>
       </div>
 

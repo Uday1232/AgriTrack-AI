@@ -52,7 +52,7 @@ export default function RegisterPage() {
           : "";
         setError(fieldMsg || err.message);
       } else {
-        setError("Unable to reach server. Please try again.");
+        setError(t.auth.serverUnreachable);
       }
     } finally {
       setSubmitting(false);
@@ -170,7 +170,7 @@ export default function RegisterPage() {
                 type="text"
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
-                placeholder="Maharashtra"
+                placeholder={t.auth.statePlaceholder}
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#15803D] focus:ring-2 focus:ring-emerald-100"
               />
             </div>
@@ -184,8 +184,8 @@ export default function RegisterPage() {
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="Nashik"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#15803D] focus:ring-2 focus:ring-emerald-100"
+                placeholder={t.auth.districtPlaceholder}
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#15803D] focus:outline-none focus:ring-2 focus:ring-emerald-100"
               />
             </div>
 

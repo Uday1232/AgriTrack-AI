@@ -1,12 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { dictionaries, type Dictionary } from "@/lib/i18n";
 import type { LanguagePreference } from "@/lib/types";
 
 interface LanguageContextValue {
   language: LanguagePreference;
   setLanguage: (lang: LanguagePreference) => void;
+  syncLanguageIfUnset: (preferred: LanguagePreference) => void;
   t: Dictionary;
 }
 
@@ -24,16 +25,30 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setLanguage = (lang: LanguagePreference) => {
+  useEffect(() => {
+    document.documentElement.lang = language === "MR" ? "mr" : "en";
+  }, [language]);
+
+  const setLanguage = useCallback((lang: LanguagePreference) => {
     setLanguageState(lang);
     localStorage.setItem(STORAGE_KEY, lang);
-  };
+  }, []);
+
+  const syncLanguageIfUnset = useCallback((preferred: LanguagePreference) => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "EN" || saved === "MR") {
+      return;
+    }
+    setLanguageState(preferred);
+    localStorage.setItem(STORAGE_KEY, preferred);
+  }, []);
 
   return (
     <LanguageContext.Provider
       value={{
         language,
         setLanguage,
+        syncLanguageIfUnset,
         t: dictionaries[language],
       }}
     >

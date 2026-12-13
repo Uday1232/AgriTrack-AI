@@ -17,6 +17,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * Translates application and framework exceptions into RFC 7807 ProblemDetail payloads
@@ -83,6 +84,16 @@ public class GlobalExceptionHandler {
                 "Invalid Request",
                 ex.getMessage(),
                 "https://agritrack.ai/errors/bad-request"
+        );
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ProblemDetail handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        return buildProblem(
+                HttpStatus.BAD_REQUEST,
+                "File Too Large",
+                "Image file size must not exceed 2 MB.",
+                "https://agritrack.ai/errors/file-too-large"
         );
     }
 

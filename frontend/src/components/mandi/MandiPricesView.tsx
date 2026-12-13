@@ -32,7 +32,7 @@ export function MandiPricesView({
   return (
     <div className="space-y-4">
       {/* Desktop Table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs md:block">
+      <div className="hidden overflow-hidden rounded-xl border border-slate-200/80 bg-white md:block">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
@@ -93,7 +93,7 @@ export function MandiPricesView({
         {prices.map((row) => (
           <article
             key={row.id}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
+            className="rounded-xl border border-slate-200/80 bg-white p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

@@ -62,7 +62,7 @@ export function MandiFilterBar({
     "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#15803D] focus:outline-none focus:ring-2 focus:ring-emerald-100";
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+    <div className="rounded-xl border border-slate-200/80 bg-white p-5">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="block text-xs font-semibold text-slate-700">

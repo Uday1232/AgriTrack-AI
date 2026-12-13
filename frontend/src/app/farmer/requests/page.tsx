@@ -28,7 +28,7 @@ import type {
 } from "@/lib/types";
 
 export default function FarmerRequestsInboxPage() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, syncLanguageIfUnset, t } = useLanguage();
   const router = useRouter();
   const initializedLanguageRef = useRef(false);
 
@@ -63,7 +63,7 @@ export default function FarmerRequestsInboxPage() {
         }
         if (!initializedLanguageRef.current) {
           initializedLanguageRef.current = true;
-          setLanguage(me.preferredLanguage);
+          syncLanguageIfUnset(me.preferredLanguage);
         }
         setUser(me);
         setAuthLoading(false);
@@ -77,7 +77,7 @@ export default function FarmerRequestsInboxPage() {
     return () => {
       active = false;
     };
-  }, [router, setLanguage]);
+  }, [router, syncLanguageIfUnset]);
 
   const loadRequests = useCallback(async () => {
     const token = getToken();
@@ -187,7 +187,7 @@ export default function FarmerRequestsInboxPage() {
     "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#15803D] focus:outline-none focus:ring-2 focus:ring-emerald-100";
 
   return (
-    <section className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <Link
           href="/farmer"
@@ -198,18 +198,18 @@ export default function FarmerRequestsInboxPage() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-[#D97706]">
+      <div>
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D97706]">
           <Handshake className="h-3.5 w-3.5" />
           {fi.title}
         </span>
-        <h1 className="mt-2.5 text-2xl font-bold text-slate-900 sm:text-3xl">
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {fi.title}
         </h1>
         <p className="mt-1 text-sm text-slate-600">{fi.subtitle}</p>
       </div>
 
-      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-2">
+      <div className="grid gap-3 rounded-xl border border-slate-200/80 bg-white p-4 sm:grid-cols-2">
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as "" | TradeRequestType)}

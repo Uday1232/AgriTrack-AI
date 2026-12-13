@@ -1,18 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
-  Handshake,
   IndianRupee,
   Layers,
   MapPin,
   Plus,
   Sprout,
-  Stethoscope,
-  TrendingUp,
   Wheat,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -56,7 +52,7 @@ const EMPTY_SUMMARY: FarmerCropSummaryResponse = {
 const FILTER_OPTIONS: StatusFilter[] = ["ALL", "PLANNED", "GROWING", "HARVESTED"];
 
 export default function FarmerDashboardPage() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, syncLanguageIfUnset, t } = useLanguage();
   const router = useRouter();
   const initializedLanguageRef = useRef(false);
 
@@ -124,7 +120,7 @@ export default function FarmerDashboardPage() {
         }
         if (!initializedLanguageRef.current) {
           initializedLanguageRef.current = true;
-          setLanguage(me.preferredLanguage);
+          syncLanguageIfUnset(me.preferredLanguage);
         }
         setUser(me);
         setAuthLoading(false);
@@ -138,7 +134,7 @@ export default function FarmerDashboardPage() {
     return () => {
       active = false;
     };
-  }, [router, setLanguage]);
+  }, [router, syncLanguageIfUnset]);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -232,115 +228,88 @@ export default function FarmerDashboardPage() {
   const profitPositive = summary.netProfitLoss >= 0;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#15803D]">
-                <Sprout className="h-3.5 w-3.5" />
-                {t.farmer.portalTitle}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
-                <MapPin className="h-3.5 w-3.5 text-[#D97706]" />
-                {locationText}
-              </span>
-            </div>
-            <h1 className="mt-2.5 text-2xl font-bold text-slate-900 sm:text-3xl">
-              {t.dashboard.welcome}, {user.fullName}
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">{t.farmer.portalSubtitle}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-            <Link
-              href="/mandi"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-[#D97706] shadow-xs transition hover:bg-amber-100"
-            >
-              <TrendingUp className="h-4 w-4" />
-              {t.nav.liveMandi}
-            </Link>
-            <Link
-              href="/farmer/consultations"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-[#15803D] shadow-xs transition hover:bg-emerald-100"
-            >
-              <Stethoscope className="h-4 w-4" />
-              {t.consultations.askExpertCta}
-            </Link>
-            <Link
-              href="/farmer/requests"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#D97706] shadow-xs transition hover:bg-amber-50"
-            >
-              <Handshake className="h-4 w-4" />
-              {t.marketplace.buyerOffersBtn}
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setEditingCrop(null);
-                setFormModalOpen(true);
-              }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-800"
-            >
-              <Plus className="h-4 w-4" />
-              {t.farmer.addCrop}
-            </button>
-          </div>
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      {/* Minimal Open Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <span className="text-[#15803D]">{t.farmer.portalTitle}</span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5 text-[#D97706]" />
+              {locationText}
+            </span>
+          </p>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {t.dashboard.welcome}, {user.fullName}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">{t.farmer.portalSubtitle}</p>
         </div>
 
-        {/* 4 KPI Summary Cards */}
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.farmer.kpis.activeCrops}</span>
-              <Sprout className="h-4 w-4 text-[#15803D]" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
-              {summary.activeCropsCount}
-            </p>
-          </div>
+        <button
+          type="button"
+          onClick={() => {
+            setEditingCrop(null);
+            setFormModalOpen(true);
+          }}
+          className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 sm:self-auto"
+        >
+          <Plus className="h-4 w-4" />
+          {t.farmer.addCrop}
+        </button>
+      </div>
 
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.farmer.kpis.cultivatedArea}</span>
-              <Layers className="h-4 w-4 text-[#D97706]" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
-              {Number(summary.activeAreaAcres).toFixed(2)}{" "}
-              <span className="text-sm font-semibold text-slate-500">
-                {t.farmer.kpis.acresUnit}
-              </span>
-            </p>
+      {/* 4 Flat KPI Summary Cards */}
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.farmer.kpis.activeCrops}</span>
+            <Sprout className="h-4 w-4 text-[#15803D]" />
           </div>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900">
+            {summary.activeCropsCount}
+          </p>
+        </div>
 
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.farmer.kpis.harvestedSeasons}</span>
-              <CheckCircle2 className="h-4 w-4 text-[#15803D]" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">
-              {summary.harvestedCount}
-            </p>
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.farmer.kpis.cultivatedArea}</span>
+            <Layers className="h-4 w-4 text-[#D97706]" />
           </div>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900">
+            {Number(summary.activeAreaAcres).toFixed(2)}{" "}
+            <span className="text-sm font-medium text-slate-500">
+              {t.farmer.kpis.acresUnit}
+            </span>
+          </p>
+        </div>
 
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-              <span>{t.farmer.kpis.netProfitLoss}</span>
-              <IndianRupee
-                className={`h-4 w-4 ${
-                  profitPositive ? "text-[#15803D]" : "text-red-600"
-                }`}
-              />
-            </div>
-            <p
-              className={`mt-2 text-xl font-bold sm:text-2xl ${
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.farmer.kpis.harvestedSeasons}</span>
+            <CheckCircle2 className="h-4 w-4 text-[#15803D]" />
+          </div>
+          <p className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900">
+            {summary.harvestedCount}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>{t.farmer.kpis.netProfitLoss}</span>
+            <IndianRupee
+              className={`h-4 w-4 ${
                 profitPositive ? "text-[#15803D]" : "text-red-600"
               }`}
-            >
-              {formatInr(summary.netProfitLoss, language)}
-            </p>
+            />
           </div>
+          <p
+            className={`mt-2.5 text-xl font-bold tracking-tight sm:text-2xl ${
+              profitPositive ? "text-[#15803D]" : "text-red-600"
+            }`}
+          >
+            {formatInr(summary.netProfitLoss, language)}
+          </p>
         </div>
       </div>
 

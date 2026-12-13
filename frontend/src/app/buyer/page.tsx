@@ -45,7 +45,7 @@ import type {
 type BuyerTab = "harvests" | "production" | "requests";
 
 export default function BuyerDashboardPage() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, syncLanguageIfUnset, t } = useLanguage();
   const router = useRouter();
   const initializedLanguageRef = useRef(false);
 
@@ -100,7 +100,7 @@ export default function BuyerDashboardPage() {
         }
         if (!initializedLanguageRef.current) {
           initializedLanguageRef.current = true;
-          setLanguage(me.preferredLanguage);
+          syncLanguageIfUnset(me.preferredLanguage);
         }
         setUser(me);
         setAuthLoading(false);
@@ -114,7 +114,7 @@ export default function BuyerDashboardPage() {
     return () => {
       active = false;
     };
-  }, [router, setLanguage]);
+  }, [router, syncLanguageIfUnset]);
 
   const loadMarketplace = useCallback(async () => {
     const token = getToken();
@@ -249,59 +249,57 @@ export default function BuyerDashboardPage() {
     "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#15803D] focus:outline-none focus:ring-2 focus:ring-emerald-100";
 
   return (
-    <section className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
-      {/* Header & Tabs */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#15803D]">
-              <Store className="h-3.5 w-3.5" />
-              {bp.title}
-            </span>
-            <h1 className="mt-2.5 text-2xl font-bold text-slate-900 sm:text-3xl">
-              {t.dashboard.welcome}, {user.fullName}
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">{bp.subtitle}</p>
-          </div>
+    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+      {/* Open Header & Tabs */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
+            <Store className="h-3.5 w-3.5" />
+            {bp.title}
+          </span>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {t.dashboard.welcome}, {user.fullName}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">{bp.subtitle}</p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-[#F8FAFC] p-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab("harvests")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                activeTab === "harvests"
-                  ? "bg-[#15803D] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-white"
-              }`}
-            >
-              <Sprout className="h-4 w-4" />
-              {bp.tabs.harvests}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("production")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                activeTab === "production"
-                  ? "bg-[#15803D] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-white"
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              {bp.tabs.production}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("requests")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
-                activeTab === "requests"
-                  ? "bg-[#15803D] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-white"
-              }`}
-            >
-              <ClipboardList className="h-4 w-4" />
-              {bp.tabs.requests} ({requests.length})
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-1 self-start rounded-xl border border-slate-200/80 bg-white p-1 lg:self-auto">
+          <button
+            type="button"
+            onClick={() => setActiveTab("harvests")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === "harvests"
+                ? "bg-[#15803D] text-white"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <Sprout className="h-4 w-4" />
+            {bp.tabs.harvests}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("production")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === "production"
+                ? "bg-[#15803D] text-white"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            {bp.tabs.production}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("requests")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === "requests"
+                ? "bg-[#15803D] text-white"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <ClipboardList className="h-4 w-4" />
+            {bp.tabs.requests} ({requests.length})
+          </button>
         </div>
       </div>
 
@@ -395,7 +393,7 @@ export default function BuyerDashboardPage() {
                 return (
                   <article
                     key={item.cropId}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-200 hover:shadow-sm"
+                    className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 sm:p-6"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -521,7 +519,7 @@ export default function BuyerDashboardPage() {
               {farmers.map((farmer) => (
                 <article
                   key={farmer.farmerId}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                  className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 sm:p-6"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -578,7 +576,7 @@ export default function BuyerDashboardPage() {
                       setOfferListing(null);
                       setOfferFarmer(farmer);
                     }}
-                    className="mt-4 w-full rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-[#D97706] transition hover:bg-amber-100"
+                    className="mt-4 w-full rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
                   >
                     {bp.farmerCard.requestProduction}
                   </button>

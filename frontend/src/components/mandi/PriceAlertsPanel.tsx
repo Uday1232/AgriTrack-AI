@@ -288,7 +288,7 @@ export function PriceAlertsPanel({
 
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}

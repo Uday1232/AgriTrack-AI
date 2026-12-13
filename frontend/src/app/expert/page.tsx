@@ -50,7 +50,7 @@ const FILTER_OPTIONS: RequestFilter[] = [
 ];
 
 export default function ExpertDashboardPage() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, syncLanguageIfUnset, t } = useLanguage();
   const router = useRouter();
   const initializedLanguageRef = useRef(false);
 
@@ -88,7 +88,7 @@ export default function ExpertDashboardPage() {
         }
         if (!initializedLanguageRef.current) {
           initializedLanguageRef.current = true;
-          setLanguage(me.preferredLanguage);
+          syncLanguageIfUnset(me.preferredLanguage);
         }
         setUser(me);
         setAuthLoading(false);
@@ -102,7 +102,7 @@ export default function ExpertDashboardPage() {
     return () => {
       active = false;
     };
-  }, [router, setLanguage]);
+  }, [router, syncLanguageIfUnset]);
 
   const loadConsultations = useCallback(
     async (filter: RequestFilter) => {
@@ -249,54 +249,53 @@ export default function ExpertDashboardPage() {
       : user.state || user.district || t.dashboard.notSpecified;
 
   return (
-    <section className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
-      {/* Header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#15803D]">
-                <Stethoscope className="h-3.5 w-3.5" />
-                {ep.title}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
-                <MapPin className="h-3.5 w-3.5 text-[#D97706]" />
-                {locationText}
-              </span>
-            </div>
-            <h1 className="mt-2.5 text-2xl font-bold text-slate-900 sm:text-3xl">
-              {t.dashboard.welcome}, {user.fullName}
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">{ep.subtitle}</p>
-          </div>
+    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+      {/* Minimal Open Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <span className="inline-flex items-center gap-1 text-[#15803D]">
+              <Stethoscope className="h-3.5 w-3.5" />
+              {ep.title}
+            </span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5 text-[#D97706]" />
+              {locationText}
+            </span>
+          </p>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {t.dashboard.welcome}, {user.fullName}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">{ep.subtitle}</p>
+        </div>
 
-          {/* Portal Tabs */}
-          <div className="flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-[#F8FAFC] p-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab("requests")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                activeTab === "requests"
-                  ? "bg-[#15803D] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-white"
-              }`}
-            >
-              <ClipboardList className="h-4 w-4" />
-              {ep.tabs.requests}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("profile")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                activeTab === "profile"
-                  ? "bg-[#15803D] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-white"
-              }`}
-            >
-              <UserCog className="h-4 w-4" />
-              {ep.tabs.profile}
-            </button>
-          </div>
+        {/* Portal Tabs */}
+        <div className="flex items-center gap-1 self-start rounded-xl border border-slate-200/80 bg-white p-1 sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setActiveTab("requests")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === "requests"
+                ? "bg-[#15803D] text-white"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <ClipboardList className="h-4 w-4" />
+            {ep.tabs.requests}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("profile")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === "profile"
+                ? "bg-[#15803D] text-white"
+                : "text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <UserCog className="h-4 w-4" />
+            {ep.tabs.profile}
+          </button>
         </div>
       </div>
 

@@ -48,7 +48,7 @@ export default function CropAiPlanPage() {
   const params = useParams<{ id: string }>();
   const cropId = params?.id;
   const router = useRouter();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, syncLanguageIfUnset, t } = useLanguage();
   const initializedLanguageRef = useRef(false);
 
   const [user, setUser] = useState<UserSummary | null>(null);
@@ -81,8 +81,9 @@ export default function CropAiPlanPage() {
         }
         if (!initializedLanguageRef.current) {
           initializedLanguageRef.current = true;
-          setLanguage(me.preferredLanguage);
-          setPlanLanguage(me.preferredLanguage);
+          syncLanguageIfUnset(me.preferredLanguage);
+          const saved = localStorage.getItem("agritrack_lang");
+          setPlanLanguage(saved === "EN" || saved === "MR" ? saved : me.preferredLanguage);
         }
         setUser(me);
         setAuthLoading(false);
@@ -96,7 +97,7 @@ export default function CropAiPlanPage() {
     return () => {
       active = false;
     };
-  }, [router, setLanguage]);
+  }, [router, syncLanguageIfUnset]);
 
   const loadCropAndHistory = useCallback(async () => {
     if (!cropId) return;

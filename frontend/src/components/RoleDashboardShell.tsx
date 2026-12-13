@@ -13,7 +13,7 @@ interface RoleDashboardShellProps {
 }
 
 export function RoleDashboardShell({ expectedRole }: RoleDashboardShellProps) {
-  const { t, setLanguage } = useLanguage();
+  const { t, syncLanguageIfUnset } = useLanguage();
   const router = useRouter();
   const [user, setUser] = useState<UserSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,7 +34,7 @@ export function RoleDashboardShell({ expectedRole }: RoleDashboardShellProps) {
           router.replace(getRoleHomePath(me.role));
           return;
         }
-        setLanguage(me.preferredLanguage);
+        syncLanguageIfUnset(me.preferredLanguage);
         setUser(me);
         setLoading(false);
       })
@@ -47,7 +47,7 @@ export function RoleDashboardShell({ expectedRole }: RoleDashboardShellProps) {
     return () => {
       active = false;
     };
-  }, [expectedRole, router, setLanguage]);
+  }, [expectedRole, router, syncLanguageIfUnset]);
 
   if (loading || !user) {
     return (

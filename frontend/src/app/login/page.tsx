@@ -9,7 +9,7 @@ import { ApiError, loginUser } from "@/lib/api";
 import { getRoleHomePath, saveSession } from "@/lib/auth";
 
 export default function LoginPage() {
-  const { t, setLanguage } = useLanguage();
+  const { t, syncLanguageIfUnset } = useLanguage();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,13 +23,13 @@ export default function LoginPage() {
     try {
       const auth = await loginUser({ email, password });
       saveSession(auth);
-      setLanguage(auth.user.preferredLanguage);
+      syncLanguageIfUnset(auth.user.preferredLanguage);
       router.push(getRoleHomePath(auth.user.role));
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
       } else {
-        setError("Unable to reach server. Please try again.");
+        setError(t.auth.serverUnreachable);
       }
     } finally {
       setSubmitting(false);
@@ -68,7 +68,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#15803D] focus:ring-2 focus:ring-emerald-100"
-              placeholder="farmer@example.com"
+              placeholder={t.auth.emailPlaceholder}
             />
           </div>
 

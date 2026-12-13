@@ -50,7 +50,13 @@ export function RatingModal({
       });
       onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : (err instanceof Error ? err.message : "Failed"));
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : r.submitError
+      );
     } finally {
       setSubmitting(false);
     }

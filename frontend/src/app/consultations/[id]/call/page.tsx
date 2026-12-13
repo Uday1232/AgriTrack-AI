@@ -32,7 +32,7 @@ export default function ConsultationVideoCallPage() {
   const params = useParams<{ id: string }>();
   const consultationId = params?.id;
   const router = useRouter();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, syncLanguageIfUnset, t } = useLanguage();
   const initializedLanguageRef = useRef(false);
 
   const [user, setUser] = useState<UserSummary | null>(null);
@@ -61,7 +61,7 @@ export default function ConsultationVideoCallPage() {
         }
         if (!initializedLanguageRef.current) {
           initializedLanguageRef.current = true;
-          setLanguage(me.preferredLanguage);
+          syncLanguageIfUnset(me.preferredLanguage);
         }
         setUser(me);
         setAuthLoading(false);
@@ -75,7 +75,7 @@ export default function ConsultationVideoCallPage() {
     return () => {
       active = false;
     };
-  }, [router, setLanguage]);
+  }, [router, syncLanguageIfUnset]);
 
   const loadRoom = useCallback(async () => {
     if (!consultationId) return;

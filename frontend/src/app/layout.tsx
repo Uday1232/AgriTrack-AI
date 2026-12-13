@@ -16,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased">
+      <body className="min-h-screen bg-[#F8FAFC] leading-relaxed text-slate-900 antialiased">
         <LanguageProvider>
           <Navbar />
           <main>{children}</main>

@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
-import { X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Camera, Loader2, RefreshCw, Trash2, X } from "lucide-react";
 import { ApiError } from "@/lib/api";
+import { getToken } from "@/lib/auth";
 import type { Dictionary } from "@/lib/i18n";
+import { compressAndUploadCropImage, resolveImageUrl } from "@/lib/image-upload";
 import type {
   CreateConsultationPayload,
   CropResponse,
@@ -26,14 +28,80 @@ export function BookConsultationModal({
   onSubmit,
 }: BookConsultationModalProps) {
   const bm = t.consultations.farmerGuidance.bookingModal;
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const localPreviewRef = useRef<string | null>(null);
+
   const [farmerCropId, setFarmerCropId] = useState(crops[0]?.id ?? "");
   const [issueTitle, setIssueTitle] = useState("");
   const [issueDescription, setIssueDescription] = useState("");
   const [cropImageUrl, setCropImageUrl] = useState("");
-  const [previewFailed, setPreviewFailed] = useState(false);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [preferredTimeLocal, setPreferredTimeLocal] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (localPreviewRef.current) {
+        URL.revokeObjectURL(localPreviewRef.current);
+      }
+    };
+  }, []);
+
+  const clearLocalPreview = () => {
+    if (localPreviewRef.current) {
+      URL.revokeObjectURL(localPreviewRef.current);
+      localPreviewRef.current = null;
+    }
+    setLocalPreviewUrl(null);
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploadError(null);
+    if (!file.type || !file.type.startsWith("image/")) {
+      setUploadError(bm.invalidImageType);
+      return;
+    }
+
+    const token = getToken();
+    if (!token) {
+      setUploadError(bm.uploadFailed);
+      return;
+    }
+
+    clearLocalPreview();
+    const preview = URL.createObjectURL(file);
+    localPreviewRef.current = preview;
+    setLocalPreviewUrl(preview);
+    setUploadingPhoto(true);
+
+    try {
+      const uploaded = await compressAndUploadCropImage(token, file);
+      setCropImageUrl(uploaded.url);
+    } catch (err) {
+      clearLocalPreview();
+      setCropImageUrl("");
+      if (err instanceof Error && err.message === "INVALID_IMAGE_TYPE") {
+        setUploadError(bm.invalidImageType);
+      } else {
+        setUploadError(err instanceof Error && err.message ? err.message : bm.uploadFailed);
+      }
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    clearLocalPreview();
+    setCropImageUrl("");
+    setUploadError(null);
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -75,6 +143,8 @@ export function BookConsultationModal({
 
   const inputClass =
     "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#15803D] focus:outline-none focus:ring-2 focus:ring-emerald-100";
+
+  const previewSrc = localPreviewUrl ?? resolveImageUrl(cropImageUrl);
 
   return (
     <div
@@ -159,28 +229,78 @@ export function BookConsultationModal({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              {bm.imageUrlLabel}
+              {bm.uploadPhotoLabel}
             </label>
+
             <input
-              type="url"
-              maxLength={500}
-              value={cropImageUrl}
-              onChange={(e) => {
-                setCropImageUrl(e.target.value);
-                setPreviewFailed(false);
-              }}
-              placeholder={bm.imageUrlPlaceholder}
-              className={inputClass}
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => void handleFileChange(e)}
+              className="hidden"
             />
-            {cropImageUrl.trim().startsWith("http") && !previewFailed && (
-              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={cropImageUrl.trim()}
-                  alt="Crop preview"
-                  onError={() => setPreviewFailed(true)}
-                  className="max-h-36 w-full object-cover"
-                />
+
+            {uploadError && (
+              <div className="mt-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                {uploadError}
+              </div>
+            )}
+
+            {!previewSrc ? (
+              <button
+                type="button"
+                disabled={uploadingPhoto}
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-1.5 flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] px-4 py-6 text-center transition hover:border-[#15803D] hover:bg-emerald-50/40 disabled:opacity-60"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-[#15803D]">
+                  {uploadingPhoto ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <Camera className="h-5 w-5" />
+                  )}
+                </span>
+                <span className="text-xs font-semibold text-slate-700">
+                  {uploadingPhoto ? bm.uploadingPhoto : bm.uploadPhotoHint}
+                </span>
+              </button>
+            ) : (
+              <div className="mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={previewSrc}
+                    alt={bm.uploadPhotoLabel}
+                    className="max-h-44 w-full object-cover"
+                  />
+                  {uploadingPhoto && (
+                    <div className="absolute inset-0 flex items-center justify-center gap-2 bg-slate-900/50 text-xs font-semibold text-white">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {bm.uploadingPhoto}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-white px-3 py-2">
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    {bm.changePhoto}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={handleRemovePhoto}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {bm.removePhoto}
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -208,8 +328,8 @@ export function BookConsultationModal({
             </button>
             <button
               type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-[#15803D] px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-emerald-800 disabled:opacity-60"
+              disabled={submitting || uploadingPhoto}
+              className="rounded-xl bg-[#15803D] px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
             >
               {submitting ? bm.submitting : bm.submit}
             </button>

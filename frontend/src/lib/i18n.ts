@@ -22,6 +22,7 @@ export interface Dictionary {
     expertGuidance: string;
     expertDesk: string;
     buyerMarketplace: string;
+    languageSwitcherLabel: string;
   };
   landing: {
     heroTitle: string;
@@ -49,6 +50,10 @@ export interface Dictionary {
     submitting: string;
     noAccount: string;
     hasAccount: string;
+    emailPlaceholder: string;
+    statePlaceholder: string;
+    districtPlaceholder: string;
+    serverUnreachable: string;
     roleOptions: Record<Role, string>;
     languageOptions: Record<LanguagePreference, string>;
   };
@@ -404,8 +409,13 @@ export interface Dictionary {
         issueTitlePlaceholder: string;
         issueDescriptionLabel: string;
         issueDescriptionPlaceholder: string;
-        imageUrlLabel: string;
-        imageUrlPlaceholder: string;
+        uploadPhotoLabel: string;
+        uploadPhotoHint: string;
+        changePhoto: string;
+        removePhoto: string;
+        uploadingPhoto: string;
+        invalidImageType: string;
+        uploadFailed: string;
         preferredTimeLabel: string;
         submit: string;
         submitting: string;
@@ -566,6 +576,7 @@ export interface Dictionary {
       commentLabel: string;
       commentPlaceholder: string;
       validationRatingRequired: string;
+      submitError: string;
       submit: string;
       submitting: string;
       cancel: string;
@@ -639,6 +650,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       expertGuidance: "Expert Guidance",
       expertDesk: "Expert Desk",
       buyerMarketplace: "Buyer Marketplace",
+      languageSwitcherLabel: "Language switcher",
     },
     landing: {
       heroTitle: "Empowering Indian Farmers, Experts & Buyers in One Trusted Network",
@@ -683,6 +695,10 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       submitting: "Please wait...",
       noAccount: "New to AgriTrack AI?",
       hasAccount: "Already have an account?",
+      emailPlaceholder: "farmer@example.com",
+      statePlaceholder: "Maharashtra",
+      districtPlaceholder: "Nashik",
+      serverUnreachable: "Unable to reach server. Please try again.",
       roleOptions: {
         FARMER: "Farmer",
         EXPERT: "Agricultural Expert",
@@ -1083,8 +1099,13 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
           issueTitlePlaceholder: "e.g. Yellow spots on onion leaves after fog",
           issueDescriptionLabel: "Detailed Description",
           issueDescriptionPlaceholder: "Describe symptoms, recent sprays/fertilizers, and affected area...",
-          imageUrlLabel: "Crop Photo URL (Optional)",
-          imageUrlPlaceholder: "https://...",
+          uploadPhotoLabel: "Upload Crop Photo (Optional)",
+          uploadPhotoHint: "Tap to take a photo or choose from gallery",
+          changePhoto: "Change Photo",
+          removePhoto: "Remove Photo",
+          uploadingPhoto: "Uploading photo...",
+          invalidImageType: "Please select a valid image file (JPG, PNG, or WebP).",
+          uploadFailed: "Could not upload photo. Please try again.",
           preferredTimeLabel: "Preferred Call Date & Time",
           submit: "Send Guidance Request",
           submitting: "Sending...",
@@ -1254,6 +1275,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         commentLabel: "Review Comment (Optional)",
         commentPlaceholder: "Share helpful feedback about communication, quality, or timeliness...",
         validationRatingRequired: "Please select a rating between 1 and 5 stars.",
+        submitError: "Could not submit your rating. Please try again.",
         submit: "Submit Rating",
         submitting: "Submitting...",
         cancel: "Cancel",
@@ -1325,6 +1347,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       expertGuidance: "तज्ज्ञ मार्गदर्शन",
       expertDesk: "तज्ज्ञ केंद्र",
       buyerMarketplace: "खरेदी बाजारपेठ",
+      languageSwitcherLabel: "भाषा निवडा",
     },
     landing: {
       heroTitle: "शेतकरी, कृषी तज्ज्ञ आणि व्यापारी एकाच विश्वासार्ह मंचावर",
@@ -1369,6 +1392,10 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       submitting: "कृपया प्रतीक्षा करा...",
       noAccount: "AgriTrack AI वर नवीन आहात का?",
       hasAccount: "आधीच खाते आहे का?",
+      emailPlaceholder: "farmer@example.com",
+      statePlaceholder: "महाराष्ट्र",
+      districtPlaceholder: "नाशिक",
+      serverUnreachable: "सर्व्हरशी संपर्क होऊ शकला नाही. कृपया पुन्हा प्रयत्न करा.",
       roleOptions: {
         FARMER: "शेतकरी",
         EXPERT: "कृषी तज्ज्ञ",
@@ -1769,8 +1796,13 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
           issueTitlePlaceholder: "उदा. धुक्यानंतर कांद्याच्या पानांवर पिवळे डाग",
           issueDescriptionLabel: "सविस्तर माहिती",
           issueDescriptionPlaceholder: "लक्षणे, अलीकडील फवारणी/खते आणि बाधित क्षेत्राची माहिती लिहा...",
-          imageUrlLabel: "पिकाचा फोटो URL (ऐच्छिक)",
-          imageUrlPlaceholder: "https://...",
+          uploadPhotoLabel: "पिकाचा फोटो अपलोड करा (ऐच्छिक)",
+          uploadPhotoHint: "फोटो काढण्यासाठी किंवा गॅलरीतून निवडण्यासाठी टॅप करा",
+          changePhoto: "फोटो बदला",
+          removePhoto: "फोटो काढून टाका",
+          uploadingPhoto: "फोटो अपलोड होत आहे...",
+          invalidImageType: "कृपया वैध फोटो फाइल निवडा (JPG, PNG किंवा WebP).",
+          uploadFailed: "फोटो अपलोड करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
           preferredTimeLabel: "पसंतीची तारीख व वेळ",
           submit: "विनंती पाठवा",
           submitting: "पाठवत आहे...",
@@ -1940,6 +1972,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         commentLabel: "तुमची प्रतिक्रिया (ऐच्छिक)",
         commentPlaceholder: "संवाद, मालाचा दर्जा किंवा वेळेबाबत तुमचा अनुभव लिहा...",
         validationRatingRequired: "कृपया १ ते ५ तारे निवडा.",
+        submitError: "रेटिंग सबमिट करता आले नाही. कृपया पुन्हा प्रयत्न करा.",
         submit: "रेटिंग सबमिट करा",
         submitting: "सबमिट होत आहे...",
         cancel: "रद्द करा",
