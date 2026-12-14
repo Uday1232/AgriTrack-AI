@@ -7,3 +7,6 @@ app:
   ai:
     gemini:
       api-key: ""
+  news:
+    sync:
+      enabled: false

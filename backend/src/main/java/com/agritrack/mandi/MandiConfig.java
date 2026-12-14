@@ -23,11 +23,17 @@ public class MandiConfig {
     public static final String CACHE_MANDI_PRICES = "mandiPrices";
     public static final String CACHE_MANDI_FILTERS = "mandiFilters";
     public static final String CACHE_MANDI_TRENDS = "mandiTrends";
+    public static final String CACHE_WEATHER_ADVISORIES = "weatherAdvisories";
 
     @Bean
     public CacheManager cacheManager() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
-        manager.setCacheNames(List.of(CACHE_MANDI_PRICES, CACHE_MANDI_FILTERS, CACHE_MANDI_TRENDS));
+        manager.setCacheNames(List.of(
+                CACHE_MANDI_PRICES,
+                CACHE_MANDI_FILTERS,
+                CACHE_MANDI_TRENDS,
+                CACHE_WEATHER_ADVISORIES
+        ));
         manager.setCaffeine(Caffeine.newBuilder()
                 .expireAfterWrite(30, TimeUnit.MINUTES)
                 .maximumSize(500)

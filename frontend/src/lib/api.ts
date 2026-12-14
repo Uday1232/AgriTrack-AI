@@ -1,4 +1,7 @@
 import type {
+  AgriNewsCategory,
+  AgriNewsItemResponse,
+  AgriNewsTargetRole,
   AuthResponse,
   BuyerCounterActionPayload,
   CompleteConsultationPayload,
@@ -7,12 +10,14 @@ import type {
   ConsultationStatus,
   CreateConsultationPayload,
   CreateCropPayload,
+  CreateExpertAdvisoryPayload,
   CreatePriceAlertPayload,
   CreateReviewPayload,
   CreateTradeRequestPayload,
   CropAiPlanResponse,
   CropResponse,
   CropStatus,
+  DistrictOptionResponse,
   ExpertProfileResponse,
   ExpertSummaryResponse,
   FarmerCropsListResponse,
@@ -24,6 +29,7 @@ import type {
   MandiTrendsResponse,
   MarketplaceFarmerSummary,
   MarketplaceListingResponse,
+  NewsSyncResponse,
   NotificationItemResponse,
   NotificationsInboxResponse,
   PriceAlertResponse,
@@ -39,6 +45,7 @@ import type {
   UserSummary,
   UserTrustSummaryResponse,
   VideoRoomAccessResponse,
+  WeatherAdvisoryResponse,
 } from "./types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
@@ -607,5 +614,66 @@ export function fetchUserTrustSummary(
   return request<UserTrustSummaryResponse>(`/api/v1/users/${userId}/trust-summary`, {
     method: "GET",
     headers: authHeaders(token),
+  });
+}
+
+export function fetchWeatherAdvisory(
+  token: string,
+  state?: string,
+  district?: string
+): Promise<WeatherAdvisoryResponse> {
+  const params = new URLSearchParams();
+  if (state) params.set("state", state);
+  if (district) params.set("district", district);
+  const qs = params.toString();
+  return request<WeatherAdvisoryResponse>(`/api/v1/weather/advisory${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function fetchWeatherDistricts(token: string): Promise<DistrictOptionResponse[]> {
+  return request<DistrictOptionResponse[]>("/api/v1/weather/districts", {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export interface AgriNewsQueryParams {
+  role?: AgriNewsTargetRole;
+  category?: AgriNewsCategory;
+  search?: string;
+}
+
+export function fetchAgriNews(
+  token: string,
+  params: AgriNewsQueryParams = {}
+): Promise<AgriNewsItemResponse[]> {
+  const qsParams = new URLSearchParams();
+  if (params.role) qsParams.set("role", params.role);
+  if (params.category) qsParams.set("category", params.category);
+  if (params.search) qsParams.set("search", params.search);
+  const qs = qsParams.toString();
+  return request<AgriNewsItemResponse[]>(`/api/v1/news${qs ? `?${qs}` : ""}`, {
+    method: "GET",
+    headers: authHeaders(token),
+  });
+}
+
+export function syncAgriNews(token: string): Promise<NewsSyncResponse> {
+  return request<NewsSyncResponse>("/api/v1/news/sync", {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+}
+
+export function publishExpertAdvisory(
+  token: string,
+  payload: CreateExpertAdvisoryPayload
+): Promise<AgriNewsItemResponse> {
+  return request<AgriNewsItemResponse>("/api/v1/expert/news", {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
   });
 }

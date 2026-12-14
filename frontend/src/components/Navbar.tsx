@@ -1,9 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Globe, Handshake, LogOut, Sprout, Stethoscope, Store, TrendingUp } from "lucide-react";
+import {
+  ChevronDown,
+  CloudSun,
+  Globe,
+  Handshake,
+  LogOut,
+  Newspaper,
+  Sprout,
+  Stethoscope,
+  Store,
+  TrendingUp,
+} from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 import { NotificationBell } from "./NotificationBell";
 import { clearSession, getCachedUser } from "@/lib/auth";
@@ -13,13 +24,44 @@ export function Navbar() {
   const { language, setLanguage, t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
+  const hubRef = useRef<HTMLDivElement | null>(null);
+
   const [user, setUser] = useState<UserSummary | null>(null);
+  const [hubOpen, setHubOpen] = useState(false);
 
   useEffect(() => {
     setUser(getCachedUser());
   }, [pathname]);
 
+  useEffect(() => {
+    if (!hubOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        hubRef.current &&
+        event.target instanceof Node &&
+        !hubRef.current.contains(event.target)
+      ) {
+        setHubOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setHubOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [hubOpen]);
+
   const handleLogout = () => {
+    setHubOpen(false);
     clearSession();
     setUser(null);
     router.push("/login");
@@ -31,6 +73,8 @@ export function Navbar() {
         ? "border-[#15803D] text-[#15803D]"
         : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
     }`;
+
+  const hubActive = pathname === "/weather" || pathname === "/news";
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -44,10 +88,10 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-2 sm:gap-3">
+        <nav className="flex items-center gap-1.5 sm:gap-3">
           {user ? (
             <>
-              <div className="flex items-center gap-1 sm:gap-2">
+              <div className="flex items-center gap-0.5 sm:gap-2">
                 {user.role === "FARMER" && (
                   <>
                     <Link
@@ -120,6 +164,60 @@ export function Navbar() {
                     </Link>
                   </>
                 )}
+
+                {/* Agri Hub Dropdown */}
+                <div ref={hubRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setHubOpen((prev) => !prev)}
+                    aria-haspopup="menu"
+                    aria-expanded={hubOpen}
+                    className={navLinkClass(hubActive)}
+                  >
+                    <CloudSun className="h-4 w-4" />
+                    <span className="hidden sm:inline">{t.nav.agriHub}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform ${
+                        hubOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {hubOpen && (
+                    <div
+                      role="menu"
+                      aria-label={t.nav.agriHub}
+                      className="absolute right-0 z-50 mt-1 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg"
+                    >
+                      <Link
+                        href="/weather"
+                        role="menuitem"
+                        onClick={() => setHubOpen(false)}
+                        className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition hover:bg-slate-50 ${
+                          pathname === "/weather"
+                            ? "bg-emerald-50/70 font-semibold text-[#15803D]"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        <CloudSun className="h-4 w-4 text-[#15803D]" />
+                        <span>{t.nav.weatherAdvisor}</span>
+                      </Link>
+                      <Link
+                        href="/news"
+                        role="menuitem"
+                        onClick={() => setHubOpen(false)}
+                        className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition hover:bg-slate-50 ${
+                          pathname === "/news"
+                            ? "bg-emerald-50/70 font-semibold text-[#15803D]"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        <Newspaper className="h-4 w-4 text-[#D97706]" />
+                        <span>{t.nav.agriNews}</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div

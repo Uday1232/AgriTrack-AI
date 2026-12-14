@@ -17,12 +17,14 @@ import { CropFormModal } from "@/components/farmer/CropFormModal";
 import { HarvestModal } from "@/components/farmer/HarvestModal";
 import { formatInr } from "@/components/farmer/formatters";
 import { PrintableDocumentModal } from "@/components/pdf/PrintableDocumentModal";
+import { FarmerSprayStrip } from "@/components/weather/FarmerSprayStrip";
 import {
   ApiError,
   createFarmerCrop,
   deleteFarmerCrop,
   fetchCurrentUser,
   fetchFarmerCrops,
+  fetchWeatherAdvisory,
   updateFarmerCrop,
   updateFarmerCropStatus,
 } from "@/lib/api";
@@ -35,6 +37,7 @@ import type {
   UpdateCropPayload,
   UpdateCropStatusPayload,
   UserSummary,
+  WeatherAdvisoryResponse,
 } from "@/lib/types";
 
 type StatusFilter = "ALL" | CropStatus;
@@ -70,6 +73,8 @@ export default function FarmerDashboardPage() {
   const [editingCrop, setEditingCrop] = useState<CropResponse | null>(null);
   const [harvestingCrop, setHarvestingCrop] = useState<CropResponse | null>(null);
   const [pdfCrop, setPdfCrop] = useState<CropResponse | null>(null);
+  const [sprayAdvisory, setSprayAdvisory] = useState<WeatherAdvisoryResponse | null>(null);
+  const [sprayLoading, setSprayLoading] = useState(true);
 
   const loadCrops = useCallback(
     async (activeFilter: StatusFilter) => {
@@ -141,6 +146,26 @@ export default function FarmerDashboardPage() {
       void loadCrops(filter);
     }
   }, [authLoading, user, filter, loadCrops]);
+
+  useEffect(() => {
+    if (authLoading || !user) return;
+    const token = getToken();
+    if (!token) return;
+    let active = true;
+    fetchWeatherAdvisory(token)
+      .then((res) => {
+        if (active) setSprayAdvisory(res);
+      })
+      .catch(() => {
+        if (active) setSprayAdvisory(null);
+      })
+      .finally(() => {
+        if (active) setSprayLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [authLoading, user]);
 
   const handleCreateOrUpdateCrop = async (
     payload: CreateCropPayload | UpdateCropPayload,
@@ -312,6 +337,9 @@ export default function FarmerDashboardPage() {
           </p>
         </div>
       </div>
+
+      {/* Compact Today's Spray Window Strip */}
+      <FarmerSprayStrip advisory={sprayAdvisory} loading={sprayLoading} t={t} />
 
       {/* Filter Tabs */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">

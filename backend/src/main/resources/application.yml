@@ -52,3 +52,14 @@ app:
       connect-timeout-ms: ${AI_CONNECT_TIMEOUT_MS:5000}
       read-timeout-ms: ${AI_READ_TIMEOUT_MS:25000}
       temperature: ${AI_TEMPERATURE:0.2}
+  weather:
+    base-url: ${OPEN_METEO_BASE_URL:https://api.open-meteo.com/v1/forecast}
+    connect-timeout-ms: ${WEATHER_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${WEATHER_READ_TIMEOUT_MS:10000}
+  news:
+    rss-url: ${PIB_AGRI_RSS_URL:https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Reg=3}
+    connect-timeout-ms: ${NEWS_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${NEWS_READ_TIMEOUT_MS:10000}
+    sync:
+      enabled: ${NEWS_SYNC_ENABLED:true}
+      cron: ${NEWS_SYNC_CRON:0 0 */6 * * *}

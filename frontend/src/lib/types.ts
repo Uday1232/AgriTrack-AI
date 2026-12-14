@@ -477,3 +477,89 @@ export interface UserTrustSummaryResponse {
   totalReviews: number;
   recentReviews: ReviewItemResponse[];
 }
+
+export type SprayVerdict = "OPTIMAL" | "CAUTION" | "AVOID";
+
+export interface DistrictOptionResponse {
+  state: string;
+  district: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface CurrentWeatherSnapshot {
+  temperatureC: number;
+  relativeHumidityPercent: number;
+  windSpeedKmh: number;
+  precipitationProbabilityPercent: number;
+}
+
+export interface HourlySprayWindow {
+  timeIso: string;
+  temperatureC: number;
+  relativeHumidityPercent: number;
+  precipitationProbabilityPercent: number;
+  windSpeedKmh: number;
+  verdict: SprayVerdict;
+}
+
+export interface DailyForecastItem {
+  dateIso: string;
+  tempMaxC: number;
+  tempMinC: number;
+  maxPrecipitationProbabilityPercent: number;
+  maxWindSpeedKmh: number;
+}
+
+export interface WeatherAdvisoryResponse {
+  state: string;
+  district: string;
+  latitude: number;
+  longitude: number;
+  dataSource: string;
+  sprayVerdict: SprayVerdict;
+  bestSprayingWindow: string;
+  sprayReason: string;
+  irrigationAdvice: string;
+  fungalRiskAlert: string;
+  current: CurrentWeatherSnapshot;
+  hourlyForecast: HourlySprayWindow[];
+  dailyForecast: DailyForecastItem[];
+  fetchedAt: string;
+}
+
+export type AgriNewsCategory =
+  | "POLICY_MSP"
+  | "MARKET_TRADE"
+  | "AGRONOMY_PEST"
+  | "WEATHER_BULLETIN";
+
+export type AgriNewsTargetRole = "ALL" | "FARMER" | "BUYER" | "EXPERT";
+
+export interface AgriNewsItemResponse {
+  id: string;
+  titleEn: string;
+  titleMr: string | null;
+  summaryEn: string;
+  summaryMr: string | null;
+  category: AgriNewsCategory;
+  targetRole: AgriNewsTargetRole;
+  sourceName: string;
+  externalUrl: string | null;
+  expertAdvisory: boolean;
+  publishedAt: string;
+}
+
+export interface CreateExpertAdvisoryPayload {
+  titleEn: string;
+  titleMr?: string | null;
+  summaryEn: string;
+  summaryMr?: string | null;
+  category: AgriNewsCategory;
+  targetRole?: AgriNewsTargetRole;
+}
+
+export interface NewsSyncResponse {
+  insertedCount: number;
+  status: string;
+}

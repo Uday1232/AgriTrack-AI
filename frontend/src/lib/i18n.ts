@@ -1,9 +1,12 @@
 import type {
+  AgriNewsCategory,
+  AgriNewsTargetRole,
   ConsultationStatus,
   CropStatus,
   LanguagePreference,
   PriceTrendDirection,
   Role,
+  SprayVerdict,
   TradeRequestStatus,
   TradeRequestType,
 } from "./types";
@@ -22,6 +25,9 @@ export interface Dictionary {
     expertGuidance: string;
     expertDesk: string;
     buyerMarketplace: string;
+    agriHub: string;
+    weatherAdvisor: string;
+    agriNews: string;
     languageSwitcherLabel: string;
   };
   landing: {
@@ -633,6 +639,71 @@ export interface Dictionary {
       farmerTerms: string;
     };
   };
+  weather: {
+    pageTitle: string;
+    pageSubtitle: string;
+    sourceLive: string;
+    sourceFallback: string;
+    stateLabel: string;
+    districtLabel: string;
+    verdicts: Record<SprayVerdict, string>;
+    verdictBadgeTitle: string;
+    bestWindowLabel: string;
+    sprayReasonLabel: string;
+    irrigationLabel: string;
+    fungalWatchLabel: string;
+    currentTemp: string;
+    humidity: string;
+    windSpeed: string;
+    rainChance: string;
+    hourlyTitle: string;
+    hourlySubtitle: string;
+    dailyTitle: string;
+    dailySubtitle: string;
+    minMaxLabel: string;
+    stripTitle: string;
+    fullForecastCta: string;
+    loadError: string;
+    retry: string;
+  };
+  news: {
+    pageTitle: string;
+    pageSubtitle: string;
+    refreshFeed: string;
+    refreshing: string;
+    syncSuccessPrefix: string;
+    syncFallback: string;
+    publishCta: string;
+    expertBadge: string;
+    readSource: string;
+    searchPlaceholder: string;
+    forMyRole: string;
+    roles: Record<AgriNewsTargetRole, string>;
+    allCategories: string;
+    categories: Record<AgriNewsCategory, string>;
+    emptyTitle: string;
+    emptyDesc: string;
+    loadError: string;
+    retry: string;
+    modal: {
+      title: string;
+      subtitle: string;
+      categoryLabel: string;
+      targetRoleLabel: string;
+      titleEnLabel: string;
+      titleEnPlaceholder: string;
+      titleMrLabel: string;
+      titleMrPlaceholder: string;
+      summaryEnLabel: string;
+      summaryEnPlaceholder: string;
+      summaryMrLabel: string;
+      summaryMrPlaceholder: string;
+      validationRequired: string;
+      submit: string;
+      submitting: string;
+      cancel: string;
+    };
+  };
 }
 
 export const dictionaries: Record<LanguagePreference, Dictionary> = {
@@ -650,6 +721,9 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       expertGuidance: "Expert Guidance",
       expertDesk: "Expert Desk",
       buyerMarketplace: "Buyer Marketplace",
+      agriHub: "Agri Hub",
+      weatherAdvisor: "Weather & Spraying",
+      agriNews: "Agri News & Advisories",
       languageSwitcherLabel: "Language switcher",
     },
     landing: {
@@ -1332,6 +1406,85 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         farmerTerms: "Farmer Confirmation Note",
       },
     },
+    weather: {
+      pageTitle: "Weather & Spraying Window Advisor",
+      pageSubtitle: "Hyper-local 48-hour spraying suitability, irrigation guidance, and fungal disease watch.",
+      sourceLive: "Live Open-Meteo Forecast",
+      sourceFallback: "Seasonal Fallback Forecast",
+      stateLabel: "State",
+      districtLabel: "District",
+      verdicts: {
+        OPTIMAL: "Optimal to Spray",
+        CAUTION: "Spray with Caution",
+        AVOID: "Avoid Spraying",
+      },
+      verdictBadgeTitle: "Today's Spray Window",
+      bestWindowLabel: "Next Best Spraying Window",
+      sprayReasonLabel: "Agronomic Reason",
+      irrigationLabel: "Irrigation Guidance",
+      fungalWatchLabel: "Fungal & Blight Watch",
+      currentTemp: "Temperature",
+      humidity: "Humidity",
+      windSpeed: "Wind",
+      rainChance: "Rain Chance",
+      hourlyTitle: "Next 24 Hours Spray Suitability",
+      hourlySubtitle: "Hourly temperature, wind speed, rain risk, and spraying verdict.",
+      dailyTitle: "5-Day Weather Outlook",
+      dailySubtitle: "Daily min/max temperature range, peak wind, and rain probability.",
+      minMaxLabel: "Min / Max",
+      stripTitle: "Today's Spray Window",
+      fullForecastCta: "Full Forecast",
+      loadError: "Could not load weather advisory right now.",
+      retry: "Retry",
+    },
+    news: {
+      pageTitle: "Agri-News & Expert Field Advisories",
+      pageSubtitle: "Role-filtered MSP updates, trade alerts, official PIB releases, and verified agronomy guidance.",
+      refreshFeed: "Refresh Feed",
+      refreshing: "Refreshing...",
+      syncSuccessPrefix: "Synced new releases:",
+      syncFallback: "External PIB feed is currently unreachable; showing saved advisories.",
+      publishCta: "Publish Field Advisory",
+      expertBadge: "Verified Expert Note",
+      readSource: "Read Official Release",
+      searchPlaceholder: "Search headlines, schemes, crops, or advisories...",
+      forMyRole: "For My Role",
+      roles: {
+        ALL: "All Roles",
+        FARMER: "Farmers",
+        BUYER: "Buyers",
+        EXPERT: "Experts",
+      },
+      allCategories: "All Categories",
+      categories: {
+        POLICY_MSP: "MSP & Policy",
+        MARKET_TRADE: "Market & Exports",
+        AGRONOMY_PEST: "Pest & Crop Advisory",
+        WEATHER_BULLETIN: "Weather Bulletin",
+      },
+      emptyTitle: "No news or advisories match your filters",
+      emptyDesc: "Try clearing the search query or switching to All Categories.",
+      loadError: "Could not load agri-news right now.",
+      retry: "Retry",
+      modal: {
+        title: "Publish Verified Field Advisory",
+        subtitle: "Share timely pest, irrigation, or weather guidance directly into the role-filtered feed.",
+        categoryLabel: "Category",
+        targetRoleLabel: "Target Audience",
+        titleEnLabel: "Advisory Headline (English)",
+        titleEnPlaceholder: "e.g. Purple blotch watch in Nashik onion belts",
+        titleMrLabel: "Marathi Headline (Optional)",
+        titleMrPlaceholder: "उदा. नाशिक कांदा पट्ट्यात करपा रोग सावधानता",
+        summaryEnLabel: "Detailed Advisory (English)",
+        summaryEnPlaceholder: "Describe field symptoms, recommended spray timing, and preventive measures...",
+        summaryMrLabel: "Marathi Advisory (Optional)",
+        summaryMrPlaceholder: "मराठीत सविस्तर सल्ला व उपाययोजना...",
+        validationRequired: "Please enter both an English headline and summary.",
+        submit: "Publish Advisory",
+        submitting: "Publishing...",
+        cancel: "Cancel",
+      },
+    },
   },
   MR: {
     brand: "AgriTrack AI",
@@ -1347,6 +1500,9 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       expertGuidance: "तज्ज्ञ मार्गदर्शन",
       expertDesk: "तज्ज्ञ केंद्र",
       buyerMarketplace: "खरेदी बाजारपेठ",
+      agriHub: "कृषी माहिती",
+      weatherAdvisor: "हवामान व फवारणी",
+      agriNews: "कृषी बातम्या व सल्ला",
       languageSwitcherLabel: "भाषा निवडा",
     },
     landing: {
@@ -2027,6 +2183,85 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         targetDelivery: "अपेक्षित पोच तारीख",
         buyerTerms: "व्यापारी अटी / संदेश",
         farmerTerms: "शेतकरी संमती नोंद",
+      },
+    },
+    weather: {
+      pageTitle: "हवामान व फवारणी वेळ सल्लागार",
+      pageSubtitle: "जिल्हानिहाय ४८ तासांची फवारणी अनुकूलता, सिंचन मार्गदर्शन आणि बुरशीजन्य रोग सावधानता.",
+      sourceLive: "थेट Open-Meteo हवामान अंदाज",
+      sourceFallback: "हंगामी पर्यायी हवामान अंदाज",
+      stateLabel: "राज्य",
+      districtLabel: "जिल्हा",
+      verdicts: {
+        OPTIMAL: "फवारणीसाठी उत्तम",
+        CAUTION: "सावधगिरीने फवारणी करा",
+        AVOID: "फवारणी टाळा",
+      },
+      verdictBadgeTitle: "आजची फवारणी स्थिती",
+      bestWindowLabel: "पुढील सर्वोत्तम फवारणी वेळ",
+      sprayReasonLabel: "कृषी कारण",
+      irrigationLabel: "सिंचन सल्ला",
+      fungalWatchLabel: "बुरशी व करपा सावधानता",
+      currentTemp: "तापमान",
+      humidity: "आर्द्रता",
+      windSpeed: "वारा वेग",
+      rainChance: "पावसाची शक्यता",
+      hourlyTitle: "पुढील २४ तास फवारणी अनुकूलता",
+      hourlySubtitle: "तासानुसार तापमान, वारा, पावसाची शक्यता आणि फवारणी स्थिती.",
+      dailyTitle: "५ दिवसांचा हवामान अंदाज",
+      dailySubtitle: "दररोजचे किमान/कमाल तापमान, कमाल वारा व पावसाची शक्यता.",
+      minMaxLabel: "किमान / कमाल",
+      stripTitle: "आजची फवारणी वेळ",
+      fullForecastCta: "पूर्ण अंदाज पहा",
+      loadError: "सध्या हवामान सल्ला लोड करता आला नाही.",
+      retry: "पुन्हा प्रयत्न करा",
+    },
+    news: {
+      pageTitle: "कृषी बातम्या व तज्ज्ञ सल्ला केंद्र",
+      pageSubtitle: "हमीभाव (MSP) निर्णय, बाजार अपडेट्स, अधिकृत PIB माहिती आणि सत्यापित कृषी तज्ज्ञ सल्ला.",
+      refreshFeed: "ताज्या बातम्या घ्या",
+      refreshing: "अद्यतनित होत आहे...",
+      syncSuccessPrefix: "नवीन अपडेट्स जोडले:",
+      syncFallback: "बाह्य PIB फीड सध्या उपलब्ध नाही; जतन केलेले सल्ले दाखवत आहे.",
+      publishCta: "कृषी सल्ला प्रकाशित करा",
+      expertBadge: "सत्यापित तज्ज्ञ सल्ला",
+      readSource: "मूळ बातमी वाचा",
+      searchPlaceholder: "बातमी, योजना, पीक किंवा सल्ला शोधा...",
+      forMyRole: "माझ्या भूमिकेसाठी",
+      roles: {
+        ALL: "सर्व घटक",
+        FARMER: "शेतकरी",
+        BUYER: "खरेदीदार",
+        EXPERT: "कृषी तज्ज्ञ",
+      },
+      allCategories: "सर्व विभाग",
+      categories: {
+        POLICY_MSP: "हमीभाव व धोरण",
+        MARKET_TRADE: "बाजार व निर्यात",
+        AGRONOMY_PEST: "कीड व पीक सल्ला",
+        WEATHER_BULLETIN: "हवामान सूचना",
+      },
+      emptyTitle: "या फिल्टरनुसार कोणतीही बातमी आढळली नाही",
+      emptyDesc: "कृपया शोध शब्द काढा किंवा 'सर्व विभाग' निवडा.",
+      loadError: "सध्या कृषी बातम्या लोड करता आल्या नाहीत.",
+      retry: "पुन्हा प्रयत्न करा",
+      modal: {
+        title: "सत्यापित कृषी सल्ला प्रकाशित करा",
+        subtitle: "शेतकरी, व्यापारी किंवा तज्ज्ञांसाठी तातडीचा पीक व कीड व्यवस्थापन सल्ला थेट फीडवर टाका.",
+        categoryLabel: "विभाग",
+        targetRoleLabel: "कोणासाठी",
+        titleEnLabel: "शीर्षक (English)",
+        titleEnPlaceholder: "उदा. Purple blotch watch in Nashik onion belts",
+        titleMrLabel: "मराठी शीर्षक (ऐच्छिक)",
+        titleMrPlaceholder: "उदा. नाशिक कांदा पट्ट्यात करपा रोग सावधानता",
+        summaryEnLabel: "सविस्तर सल्ला (English)",
+        summaryEnPlaceholder: "लक्षणे, फवारणीची योग्य वेळ आणि प्रतिबंधात्मक उपाय लिहा...",
+        summaryMrLabel: "मराठी सविस्तर सल्ला (ऐच्छिक)",
+        summaryMrPlaceholder: "मराठीत सविस्तर सल्ला व उपाययोजना...",
+        validationRequired: "कृपया इंग्रजी शीर्षक आणि सविस्तर सल्ला भरा.",
+        submit: "सल्ला प्रकाशित करा",
+        submitting: "प्रकाशित होत आहे...",
+        cancel: "रद्द करा",
       },
     },
   },
