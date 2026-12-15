@@ -6,6 +6,8 @@ import type {
   LanguagePreference,
   PriceTrendDirection,
   Role,
+  SchemeApplicationStatus,
+  SchemeCategory,
   SprayVerdict,
   TradeRequestStatus,
   TradeRequestType,
@@ -28,6 +30,7 @@ export interface Dictionary {
     agriHub: string;
     weatherAdvisor: string;
     agriNews: string;
+    govtSchemes: string;
     languageSwitcherLabel: string;
   };
   landing: {
@@ -676,6 +679,9 @@ export interface Dictionary {
     publishCta: string;
     expertBadge: string;
     readSource: string;
+    readFullArticle: string;
+    minReadSuffix: string;
+    takeawaysUnit: string;
     searchPlaceholder: string;
     forMyRole: string;
     roles: Record<AgriNewsTargetRole, string>;
@@ -685,6 +691,16 @@ export interface Dictionary {
     emptyDesc: string;
     loadError: string;
     retry: string;
+    reader: {
+      close: string;
+      minReadUnit: string;
+      languagePreview: string;
+      keyTakeawaysTitle: string;
+      fullArticleTitle: string;
+      openOfficialSource: string;
+      copyLink: string;
+      linkCopied: string;
+    };
     modal: {
       title: string;
       subtitle: string;
@@ -698,10 +714,73 @@ export interface Dictionary {
       summaryEnPlaceholder: string;
       summaryMrLabel: string;
       summaryMrPlaceholder: string;
+      contentEnLabel: string;
+      contentEnPlaceholder: string;
+      contentMrLabel: string;
+      contentMrPlaceholder: string;
+      takeawaysEnLabel: string;
+      takeawaysEnPlaceholder: string;
+      takeawaysMrLabel: string;
+      takeawaysMrPlaceholder: string;
       validationRequired: string;
       submit: string;
       submitting: string;
       cancel: string;
+    };
+  };
+  schemes: {
+    pageTitle: string;
+    pageSubtitle: string;
+    kpis: {
+      eligibleMatches: string;
+      totalSchemes: string;
+      trackedApplications: string;
+    };
+    matcher: {
+      title: string;
+      stateLabel: string;
+      allStatesOption: string;
+      landAcresLabel: string;
+      landAcresPlaceholder: string;
+      eligibleOnlyLabel: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      resetFilters: string;
+      acreUnit: string;
+    };
+    allCategories: string;
+    categories: Record<SchemeCategory, string>;
+    allIndiaLabel: string;
+    eligibleBadge: string;
+    ineligibleBadge: string;
+    noLandLimit: string;
+    maxLandPrefix: string;
+    viewDocumentsCta: string;
+    statuses: Record<SchemeApplicationStatus, string>;
+    emptyTitle: string;
+    emptyDesc: string;
+    loadError: string;
+    retry: string;
+    modal: {
+      close: string;
+      eligibilityTitle: string;
+      benefitsTitle: string;
+      documentsTitle: string;
+      documentsSubtitle: string;
+      openPortalCta: string;
+      trackerTitle: string;
+      trackerSubtitle: string;
+      statusLabel: string;
+      notesLabel: string;
+      notesPlaceholder: string;
+      saveTracker: string;
+      savingTracker: string;
+      removeBookmark: string;
+      removingBookmark: string;
+      trackerSavedSuccess: string;
+      trackerRemovedSuccess: string;
+      trackerSaveError: string;
+      nonFarmerHint: string;
     };
   };
 }
@@ -724,6 +803,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       agriHub: "Agri Hub",
       weatherAdvisor: "Weather & Spraying",
       agriNews: "Agri News & Advisories",
+      govtSchemes: "Govt Schemes & Subsidies",
       languageSwitcherLabel: "Language switcher",
     },
     landing: {
@@ -1447,6 +1527,9 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       publishCta: "Publish Field Advisory",
       expertBadge: "Verified Expert Note",
       readSource: "Read Official Release",
+      readFullArticle: "Read Full Article",
+      minReadSuffix: "min read",
+      takeawaysUnit: "key takeaways",
       searchPlaceholder: "Search headlines, schemes, crops, or advisories...",
       forMyRole: "For My Role",
       roles: {
@@ -1466,6 +1549,16 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       emptyDesc: "Try clearing the search query or switching to All Categories.",
       loadError: "Could not load agri-news right now.",
       retry: "Retry",
+      reader: {
+        close: "Close",
+        minReadUnit: "min read",
+        languagePreview: "Article Language",
+        keyTakeawaysTitle: "Key Takeaways / Action Points",
+        fullArticleTitle: "Detailed Report & Field Guidance",
+        openOfficialSource: "Open Official Source",
+        copyLink: "Copy Link",
+        linkCopied: "Link Copied",
+      },
       modal: {
         title: "Publish Verified Field Advisory",
         subtitle: "Share timely pest, irrigation, or weather guidance directly into the role-filtered feed.",
@@ -1475,14 +1568,88 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         titleEnPlaceholder: "e.g. Purple blotch watch in Nashik onion belts",
         titleMrLabel: "Marathi Headline (Optional)",
         titleMrPlaceholder: "उदा. नाशिक कांदा पट्ट्यात करपा रोग सावधानता",
-        summaryEnLabel: "Detailed Advisory (English)",
-        summaryEnPlaceholder: "Describe field symptoms, recommended spray timing, and preventive measures...",
-        summaryMrLabel: "Marathi Advisory (Optional)",
-        summaryMrPlaceholder: "मराठीत सविस्तर सल्ला व उपाययोजना...",
+        summaryEnLabel: "Short Summary (English)",
+        summaryEnPlaceholder: "Brief 1-2 line overview for feed cards...",
+        summaryMrLabel: "Marathi Summary (Optional)",
+        summaryMrPlaceholder: "कार्डवर दिसणारा थोडक्यात सारांश...",
+        contentEnLabel: "Detailed Field Guidance (Optional, English)",
+        contentEnPlaceholder: "Write multi-paragraph agronomy instructions, dosage precautions, or spray window details...",
+        contentMrLabel: "Detailed Field Guidance (Optional, Marathi)",
+        contentMrPlaceholder: "सविस्तर पीक व्यवस्थापन सूचना व फवारणी मार्गदर्शन...",
+        takeawaysEnLabel: "Key Action Steps — one per line (Optional, English)",
+        takeawaysEnPlaceholder: "Wait for morning dew to dry before spraying\nSpray only when wind speed < 12 km/h",
+        takeawaysMrLabel: "Key Action Steps — one per line (Optional, Marathi)",
+        takeawaysMrPlaceholder: "दव सुकल्यानंतरच फवारणी सुरू करा\nवाऱ्याचा वेग १२ किमी/तास पेक्षा कमी असावा",
         validationRequired: "Please enter both an English headline and summary.",
         submit: "Publish Advisory",
         submitting: "Publishing...",
         cancel: "Cancel",
+      },
+    },
+    schemes: {
+      pageTitle: "Government Schemes & Subsidy Directory",
+      pageSubtitle: "Discover Central & State agricultural subsidies matched to your farm profile, inspect required documents, and track applications.",
+      kpis: {
+        eligibleMatches: "Eligible Matches",
+        totalSchemes: "Active Schemes Shown",
+        trackedApplications: "Saved & Tracked",
+      },
+      matcher: {
+        title: "Farm Eligibility Matcher",
+        stateLabel: "Farm State",
+        allStatesOption: "Select State",
+        landAcresLabel: "Cultivated Land (Acres)",
+        landAcresPlaceholder: "e.g. 3.5",
+        eligibleOnlyLabel: "Eligible for My Farm Only",
+        searchLabel: "Search Schemes",
+        searchPlaceholder: "Search PM-KISAN, drip irrigation, MahaDBT, loan...",
+        resetFilters: "Reset",
+        acreUnit: "acres",
+      },
+      allCategories: "All Categories",
+      categories: {
+        INCOME_SUPPORT: "Income Support",
+        CROP_INSURANCE: "Crop Insurance",
+        IRRIGATION_EQUIPMENT: "Irrigation & Equipment",
+        CREDIT_LOAN: "Credit & Loans",
+        INFRASTRUCTURE: "Agri Infrastructure",
+      },
+      allIndiaLabel: "All India",
+      eligibleBadge: "Eligible Match",
+      ineligibleBadge: "Criteria Mismatch",
+      noLandLimit: "No land ceiling",
+      maxLandPrefix: "Up to",
+      viewDocumentsCta: "View Documents & Apply",
+      statuses: {
+        SAVED: "Saved",
+        DOCUMENTS_READY: "Documents Ready",
+        APPLIED: "Applied",
+        APPROVED: "Approved",
+      },
+      emptyTitle: "No government schemes match your filters",
+      emptyDesc: "Try turning off 'Eligible for My Farm Only' or clearing your search keywords.",
+      loadError: "Could not load government schemes right now.",
+      retry: "Retry",
+      modal: {
+        close: "Close",
+        eligibilityTitle: "Eligibility Criteria",
+        benefitsTitle: "Key Financial Benefit",
+        documentsTitle: "Required Documents Checklist",
+        documentsSubtitle: "Check off each document before applying online or at a CSC center.",
+        openPortalCta: "Open Official Govt Portal",
+        trackerTitle: "My Application Tracker",
+        trackerSubtitle: "Bookmark this scheme and update your progress from saving documents to approval.",
+        statusLabel: "Application Stage",
+        notesLabel: "Personal Notes / Reference No. (Optional)",
+        notesPlaceholder: "e.g. Uploaded 7/12 extract & Aadhaar at CSC on 12 Dec...",
+        saveTracker: "Save Progress",
+        savingTracker: "Saving...",
+        removeBookmark: "Remove Bookmark",
+        removingBookmark: "Removing...",
+        trackerSavedSuccess: "Scheme tracker updated.",
+        trackerRemovedSuccess: "Bookmark removed.",
+        trackerSaveError: "Could not update scheme progress. Please try again.",
+        nonFarmerHint: "Sign in with a Farmer account to bookmark schemes and track application stages.",
       },
     },
   },
@@ -1503,6 +1670,7 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       agriHub: "कृषी माहिती",
       weatherAdvisor: "हवामान व फवारणी",
       agriNews: "कृषी बातम्या व सल्ला",
+      govtSchemes: "शासकीय योजना व अनुदान",
       languageSwitcherLabel: "भाषा निवडा",
     },
     landing: {
@@ -2226,6 +2394,9 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       publishCta: "कृषी सल्ला प्रकाशित करा",
       expertBadge: "सत्यापित तज्ज्ञ सल्ला",
       readSource: "मूळ बातमी वाचा",
+      readFullArticle: "संपूर्ण बातमी वाचा",
+      minReadSuffix: "मि. वाचन",
+      takeawaysUnit: "महत्त्वाचे मुद्दे",
       searchPlaceholder: "बातमी, योजना, पीक किंवा सल्ला शोधा...",
       forMyRole: "माझ्या भूमिकेसाठी",
       roles: {
@@ -2245,6 +2416,16 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
       emptyDesc: "कृपया शोध शब्द काढा किंवा 'सर्व विभाग' निवडा.",
       loadError: "सध्या कृषी बातम्या लोड करता आल्या नाहीत.",
       retry: "पुन्हा प्रयत्न करा",
+      reader: {
+        close: "बंद करा",
+        minReadUnit: "मि. वाचन",
+        languagePreview: "वाचन भाषा",
+        keyTakeawaysTitle: "महत्त्वाचे मुद्दे व कृती आराखडा",
+        fullArticleTitle: "सविस्तर माहिती व मार्गदर्शन",
+        openOfficialSource: "अधिकृत स्रोत उघडा",
+        copyLink: "लिंक कॉपी करा",
+        linkCopied: "लिंक कॉपी झाली",
+      },
       modal: {
         title: "सत्यापित कृषी सल्ला प्रकाशित करा",
         subtitle: "शेतकरी, व्यापारी किंवा तज्ज्ञांसाठी तातडीचा पीक व कीड व्यवस्थापन सल्ला थेट फीडवर टाका.",
@@ -2254,14 +2435,88 @@ export const dictionaries: Record<LanguagePreference, Dictionary> = {
         titleEnPlaceholder: "उदा. Purple blotch watch in Nashik onion belts",
         titleMrLabel: "मराठी शीर्षक (ऐच्छिक)",
         titleMrPlaceholder: "उदा. नाशिक कांदा पट्ट्यात करपा रोग सावधानता",
-        summaryEnLabel: "सविस्तर सल्ला (English)",
-        summaryEnPlaceholder: "लक्षणे, फवारणीची योग्य वेळ आणि प्रतिबंधात्मक उपाय लिहा...",
-        summaryMrLabel: "मराठी सविस्तर सल्ला (ऐच्छिक)",
-        summaryMrPlaceholder: "मराठीत सविस्तर सल्ला व उपाययोजना...",
-        validationRequired: "कृपया इंग्रजी शीर्षक आणि सविस्तर सल्ला भरा.",
+        summaryEnLabel: "थोडक्यात सारांश (English)",
+        summaryEnPlaceholder: "कार्डवर दिसण्यासाठी १-२ ओळींचा सारांश...",
+        summaryMrLabel: "मराठी थोडक्यात सारांश (ऐच्छिक)",
+        summaryMrPlaceholder: "मराठीत थोडक्यात सारांश...",
+        contentEnLabel: "सविस्तर मार्गदर्शन (ऐच्छिक, English)",
+        contentEnPlaceholder: "लक्षणे, फवारणीची योग्य वेळ आणि सविस्तर उपाय लिहा...",
+        contentMrLabel: "सविस्तर मार्गदर्शन (ऐच्छिक, मराठी)",
+        contentMrPlaceholder: "मराठीत सविस्तर सल्ला व उपाययोजना...",
+        takeawaysEnLabel: "मुख्य कृती मुद्दे — प्रत्येक ओळीत एक (ऐच्छिक, English)",
+        takeawaysEnPlaceholder: "Wait for morning dew to dry before spraying\nSpray only when wind speed < 12 km/h",
+        takeawaysMrLabel: "मुख्य कृती मुद्दे — प्रत्येक ओळीत एक (ऐच्छिक, मराठी)",
+        takeawaysMrPlaceholder: "दव सुकल्यानंतरच फवारणी सुरू करा\nवाऱ्याचा वेग १२ किमी/तास पेक्षा कमी असावा",
+        validationRequired: "कृपया इंग्रजी शीर्षक आणि सारांश भरा.",
         submit: "सल्ला प्रकाशित करा",
         submitting: "प्रकाशित होत आहे...",
         cancel: "रद्द करा",
+      },
+    },
+    schemes: {
+      pageTitle: "शासकीय योजना व कृषी अनुदान माहिती केंद्र",
+      pageSubtitle: "तुमच्या शेताच्या राज्य व क्षेत्रफळानुसार पात्र केंद्र आणि राज्य सरकारच्या योजना, लागणारी कागदपत्रे आणि अर्ज प्रगती एकाच ठिकाणी.",
+      kpis: {
+        eligibleMatches: "पात्र योजना",
+        totalSchemes: "दाखवलेल्या योजना",
+        trackedApplications: "जतन / पाठपुरावा",
+      },
+      matcher: {
+        title: "शेती पात्रता पडताळणी",
+        stateLabel: "शेताचे राज्य",
+        allStatesOption: "राज्य निवडा",
+        landAcresLabel: "लागवड क्षेत्र (एकर)",
+        landAcresPlaceholder: "उदा. 3.5",
+        eligibleOnlyLabel: "फक्त माझ्या शेतीस पात्र योजना",
+        searchLabel: "योजना शोधा",
+        searchPlaceholder: "पीएम-किसान, ठिबक सिंचन, महाडीबीटी, पीक कर्ज शोधा...",
+        resetFilters: "रीसेट",
+        acreUnit: "एकर",
+      },
+      allCategories: "सर्व विभाग",
+      categories: {
+        INCOME_SUPPORT: "आर्थिक सहाय्य",
+        CROP_INSURANCE: "पीक विमा",
+        IRRIGATION_EQUIPMENT: "सिंचन व कृषी अवजारे",
+        CREDIT_LOAN: "पीक कर्ज व व्याज सवलत",
+        INFRASTRUCTURE: "कृषी पायाभूत सुविधा",
+      },
+      allIndiaLabel: "संपूर्ण भारत",
+      eligibleBadge: "तुमच्यासाठी पात्र",
+      ineligibleBadge: "अटी जुळत नाहीत",
+      noLandLimit: "क्षेत्र मर्यादा नाही",
+      maxLandPrefix: "कमाल",
+      viewDocumentsCta: "कागदपत्रे पहा व अर्ज करा",
+      statuses: {
+        SAVED: "जतन केले",
+        DOCUMENTS_READY: "कागदपत्रे तयार",
+        APPLIED: "अर्ज केला",
+        APPROVED: "मंजूर झाले",
+      },
+      emptyTitle: "या फिल्टरनुसार कोणतीही योजना आढळली नाही",
+      emptyDesc: "कृपया 'फक्त माझ्या शेतीस पात्र योजना' बंद करा किंवा शोध शब्द बदला.",
+      loadError: "सध्या शासकीय योजना लोड करता आल्या नाहीत.",
+      retry: "पुन्हा प्रयत्न करा",
+      modal: {
+        close: "बंद करा",
+        eligibilityTitle: "पात्रता अटी",
+        benefitsTitle: "मुख्य आर्थिक लाभ व अनुदान",
+        documentsTitle: "आवश्यक कागदपत्रांची यादी",
+        documentsSubtitle: "ऑनलाइन किंवा महा-ई-सेवा केंद्रावर अर्ज करण्यापूर्वी प्रत्येक कागदपत्र तपासा.",
+        openPortalCta: "अधिकृत शासकीय पोर्टल उघडा",
+        trackerTitle: "माझा अर्ज पाठपुरावा",
+        trackerSubtitle: "योजना जतन करा आणि कागदपत्रापासून मंजुरीपर्यंतची प्रगती नोंदवा.",
+        statusLabel: "अर्जाची सद्यस्थिती",
+        notesLabel: "वैयक्तिक नोंद / अर्ज क्रमांक (ऐच्छिक)",
+        notesPlaceholder: "उदा. ७/१२ व आधार कार्ड महा-ई-सेवा केंद्रात अपलोड केले...",
+        saveTracker: "प्रगती जतन करा",
+        savingTracker: "जतन होत आहे...",
+        removeBookmark: "बुकमार्क काढा",
+        removingBookmark: "काढत आहे...",
+        trackerSavedSuccess: "योजनेची प्रगती जतन केली.",
+        trackerRemovedSuccess: "योजना बुकमार्कमधून काढली.",
+        trackerSaveError: "प्रगती जतन करता आली नाही. कृपया पुन्हा प्रयत्न करा.",
+        nonFarmerHint: "योजना बुकमार्क करण्यासाठी आणि अर्ज स्थिती जतन करण्यासाठी शेतकरी खात्याने लॉगिन करा.",
       },
     },
   },

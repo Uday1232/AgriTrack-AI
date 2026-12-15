@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Newspaper, Plus, RefreshCw, Search } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { AgriNewsCard } from "@/components/news/AgriNewsCard";
+import { AgriNewsDetailModal } from "@/components/news/AgriNewsDetailModal";
 import { PublishAdvisoryModal } from "@/components/news/PublishAdvisoryModal";
 import {
   ApiError,
@@ -55,6 +56,7 @@ export default function AgriNewsHubPage() {
   } | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [publishOpen, setPublishOpen] = useState(false);
+  const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -138,7 +140,7 @@ export default function AgriNewsHubPage() {
     setSyncBanner(null);
     try {
       const res = await syncAgriNews(token);
-      if (res.status === "SYNCED") {
+      if (res.externalFeedReachable || res.status === "SYNCED") {
         setSyncBanner({
           tone: "success",
           text: `${t.news.syncSuccessPrefix} ${res.insertedCount}`,
@@ -173,6 +175,8 @@ export default function AgriNewsHubPage() {
   }
 
   const n = t.news;
+  const selectedArticle =
+    items.find((article) => article.id === selectedArticleId) ?? null;
 
   return (
     <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
@@ -316,10 +320,22 @@ export default function AgriNewsHubPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((item) => (
-            <AgriNewsCard key={item.id} item={item} language={language} t={t} />
+            <AgriNewsCard
+              key={item.id}
+              item={item}
+              language={language}
+              t={t}
+              onReadMore={(article) => setSelectedArticleId(article.id)}
+            />
           ))}
         </div>
       )}
+
+      <AgriNewsDetailModal
+        article={selectedArticle}
+        initialLanguage={language}
+        onClose={() => setSelectedArticleId(null)}
+      />
 
       {publishOpen && (
         <PublishAdvisoryModal

@@ -8,6 +8,7 @@ import {
   CloudSun,
   Globe,
   Handshake,
+  Landmark,
   LogOut,
   Newspaper,
   Sprout,
@@ -74,7 +75,10 @@ export function Navbar() {
         : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
     }`;
 
-  const hubActive = pathname === "/weather" || pathname === "/news";
+  const hubActive =
+    pathname === "/weather" ||
+    pathname === "/news" ||
+    pathname === "/schemes";
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -214,6 +218,19 @@ export function Navbar() {
                       >
                         <Newspaper className="h-4 w-4 text-[#D97706]" />
                         <span>{t.nav.agriNews}</span>
+                      </Link>
+                      <Link
+                        href="/schemes"
+                        role="menuitem"
+                        onClick={() => setHubOpen(false)}
+                        className={`flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium transition hover:bg-slate-50 ${
+                          pathname === "/schemes"
+                            ? "bg-emerald-50/70 font-semibold text-[#15803D]"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        <Landmark className="h-4 w-4 text-[#15803D]" />
+                        <span>{t.nav.govtSchemes}</span>
                       </Link>
                     </div>
                   )}

@@ -57,8 +57,8 @@ app:
     connect-timeout-ms: ${WEATHER_CONNECT_TIMEOUT_MS:5000}
     read-timeout-ms: ${WEATHER_READ_TIMEOUT_MS:10000}
   news:
-    rss-url: ${PIB_AGRI_RSS_URL:https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Reg=3}
-    connect-timeout-ms: ${NEWS_CONNECT_TIMEOUT_MS:5000}
+    feed-urls: ${AGRI_NEWS_FEED_URLS:https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3,https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1,https://krishijagran.com/feeds/rss,https://marathi.krishijagran.com/feeds/rss}
+    connect-timeout-ms: ${NEWS_CONNECT_TIMEOUT_MS:10000}
     read-timeout-ms: ${NEWS_READ_TIMEOUT_MS:10000}
     sync:
       enabled: ${NEWS_SYNC_ENABLED:true}

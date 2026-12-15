@@ -36,12 +36,16 @@ import type {
   ProblemDetail,
   ReviewItemResponse,
   Role,
+  SchemeBookmarkResponse,
+  SchemeCategory,
+  SchemeDirectoryResponse,
   TradeRequestResponse,
   TradeRequestStatus,
   TradeRequestType,
   UpdateCropPayload,
   UpdateCropStatusPayload,
   UpsertExpertProfilePayload,
+  UpsertSchemeBookmarkPayload,
   UserSummary,
   UserTrustSummaryResponse,
   VideoRoomAccessResponse,
@@ -675,5 +679,56 @@ export function publishExpertAdvisory(
     method: "POST",
     headers: authHeaders(token),
     body: JSON.stringify(payload),
+  });
+}
+
+export interface GovtSchemesQueryParams {
+  state?: string;
+  category?: SchemeCategory;
+  landAcres?: number;
+  search?: string;
+  eligibleOnly?: boolean;
+}
+
+export function fetchGovtSchemes(
+  token: string,
+  params?: GovtSchemesQueryParams
+): Promise<SchemeDirectoryResponse> {
+  const qs = new URLSearchParams();
+  if (params?.state) qs.set("state", params.state);
+  if (params?.category) qs.set("category", params.category);
+  if (params?.landAcres !== undefined && !Number.isNaN(params.landAcres)) {
+    qs.set("landAcres", String(params.landAcres));
+  }
+  if (params?.search) qs.set("search", params.search);
+  if (params?.eligibleOnly) qs.set("eligibleOnly", "true");
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return request<SchemeDirectoryResponse>(`/api/v1/schemes${suffix}`, {
+    headers: authHeaders(token),
+  });
+}
+
+export function upsertSchemeBookmark(
+  token: string,
+  schemeId: string,
+  payload: UpsertSchemeBookmarkPayload
+): Promise<SchemeBookmarkResponse> {
+  return request<SchemeBookmarkResponse>(
+    `/api/v1/farmer/schemes/${schemeId}/bookmark`,
+    {
+      method: "PUT",
+      headers: authHeaders(token),
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function removeSchemeBookmark(
+  token: string,
+  schemeId: string
+): Promise<void> {
+  return request<void>(`/api/v1/farmer/schemes/${schemeId}/bookmark`, {
+    method: "DELETE",
+    headers: authHeaders(token),
   });
 }

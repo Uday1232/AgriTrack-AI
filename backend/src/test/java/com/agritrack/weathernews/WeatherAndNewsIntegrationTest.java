@@ -6,7 +6,10 @@ import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
@@ -24,6 +27,7 @@ import com.agritrack.news.AgriNewsCategory;
 import com.agritrack.news.AgriNewsRepository;
 import com.agritrack.news.AgriNewsTargetRole;
 import com.agritrack.news.PibRssClient;
+import com.agritrack.news.PibRssClient.FeedFetchResult;
 import com.agritrack.news.PibRssClient.ParsedRssItem;
 import com.agritrack.news.dto.CreateExpertAdvisoryRequest;
 import com.agritrack.weather.OpenMeteoClient;
@@ -170,13 +174,14 @@ class WeatherAndNewsIntegrationTest {
 
         String sampleRss = """
                 <?xml version="1.0" encoding="UTF-8" ?>
-                <rss version="2.0">
+                <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
                   <channel>
                     <title>PIB Agriculture</title>
                     <item>
                       <title>Union Cabinet Approves Higher Kharif MSP</title>
                       <link>https://pib.gov.in/PressReleasePage.aspx?PRID=999001</link>
                       <description><![CDATA[<p>Support prices raised for soybean and paddy farmers.</p>]]></description>
+                      <content:encoded><![CDATA[<p>Support prices raised for soybean and paddy farmers across major kharif producing districts.</p><p>Agencies will open decentralized procurement centers with faster Aadhaar-linked DBT settlement.</p>]]></content:encoded>
                       <pubDate>Mon, 14 Dec 2026 09:00:00 GMT</pubDate>
                     </item>
                   </channel>
@@ -185,6 +190,8 @@ class WeatherAndNewsIntegrationTest {
         List<ParsedRssItem> parsedItems = pibRssClient.parseRssXml(sampleRss);
         assertThat(parsedItems).hasSize(1);
         assertThat(parsedItems.getFirst().category()).isEqualTo(AgriNewsCategory.POLICY_MSP);
+        assertThat(parsedItems.getFirst().contentEn()).contains("\n\n");
+        assertThat(parsedItems.getFirst().readTimeMinutes()).isGreaterThanOrEqualTo(1);
 
         // XXE protection: DOCTYPE declaration must be rejected safely
         String xxePayload = """
@@ -195,29 +202,50 @@ class WeatherAndNewsIntegrationTest {
         assertThatThrownBy(() -> pibRssClient.parseRssXml(xxePayload))
                 .isInstanceOf(IllegalStateException.class);
 
-        // Deduplicated PIB RSS sync via mocked client
+        // Partial multi-source RSS aggregation: one feed times out, another succeeds -> externalFeedReachable=true
+        doAnswer(invocation -> {
+            String url = invocation.getArgument(0, String.class);
+            if (url != null && url.contains("Regid=3")) {
+                return sampleRss;
+            }
+            throw new ResourceAccessException("Feed timed out");
+        }).when(pibRssClient).fetchFeedXml(anyString());
+
+        FeedFetchResult partialResult = pibRssClient.fetchAllFeeds();
+        assertThat(partialResult.anyFeedSucceeded()).isTrue();
+        assertThat(partialResult.items()).hasSize(1);
+
+        // Deduplicated multi-feed sync via mocked fetchAllFeeds
         List<ParsedRssItem> stubbedFeed = List.of(
                 new ParsedRssItem(
                         "New eNAM Mandi Integration Wave",
+                        null,
                         "50 APMC markets added for inter-state bidding.",
+                        null,
+                        "50 APMC markets added for inter-state bidding.\n\nDirect assaying labs will support transparent online quotes.",
+                        null,
+                        2,
+                        "PIB Agriculture",
                         "https://pib.gov.in/PressReleasePage.aspx?PRID=999002",
                         AgriNewsCategory.MARKET_TRADE,
                         AgriNewsTargetRole.ALL,
                         Instant.now()
                 )
         );
-        doReturn(stubbedFeed).when(pibRssClient).fetchPibRssItems();
+        doReturn(new FeedFetchResult(stubbedFeed, true)).when(pibRssClient).fetchAllFeeds();
 
         mockMvc.perform(post("/api/v1/news/sync")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + farmerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.insertedCount", is(1)))
-                .andExpect(jsonPath("$.status", is("SYNCED")));
+                .andExpect(jsonPath("$.status", is("SYNCED")))
+                .andExpect(jsonPath("$.externalFeedReachable", is(true)));
 
         mockMvc.perform(post("/api/v1/news/sync")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + farmerToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.insertedCount", is(0)));
+                .andExpect(jsonPath("$.insertedCount", is(0)))
+                .andExpect(jsonPath("$.externalFeedReachable", is(true)));
 
         mockMvc.perform(get("/api/v1/news")
                         .param("category", "MARKET_TRADE")
@@ -225,7 +253,19 @@ class WeatherAndNewsIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + farmerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].titleEn", is("New eNAM Mandi Integration Wave")));
+                .andExpect(jsonPath("$[0].titleEn", is("New eNAM Mandi Integration Wave")))
+                .andExpect(jsonPath("$[0].readTimeMinutes", is(2)))
+                .andExpect(jsonPath("$[0].contentEn", notNullValue()));
+
+        // Seeded rich V12 articles load with full content & takeaways
+        mockMvc.perform(get("/api/v1/news")
+                        .param("search", "Lasalgaon")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + farmerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].contentEn", notNullValue()))
+                .andExpect(jsonPath("$[0].keyTakeawaysEn", notNullValue()))
+                .andExpect(jsonPath("$[0].keyTakeawaysMr", notNullValue()));
     }
 
     @Test

@@ -542,6 +542,11 @@ export interface AgriNewsItemResponse {
   titleMr: string | null;
   summaryEn: string;
   summaryMr: string | null;
+  contentEn: string | null;
+  contentMr: string | null;
+  keyTakeawaysEn: string | null;
+  keyTakeawaysMr: string | null;
+  readTimeMinutes: number;
   category: AgriNewsCategory;
   targetRole: AgriNewsTargetRole;
   sourceName: string;
@@ -555,6 +560,10 @@ export interface CreateExpertAdvisoryPayload {
   titleMr?: string | null;
   summaryEn: string;
   summaryMr?: string | null;
+  contentEn?: string | null;
+  contentMr?: string | null;
+  keyTakeawaysEn?: string | null;
+  keyTakeawaysMr?: string | null;
   category: AgriNewsCategory;
   targetRole?: AgriNewsTargetRole;
 }
@@ -562,4 +571,62 @@ export interface CreateExpertAdvisoryPayload {
 export interface NewsSyncResponse {
   insertedCount: number;
   status: string;
+  externalFeedReachable: boolean;
+}
+
+export type SchemeCategory =
+  | "INCOME_SUPPORT"
+  | "CROP_INSURANCE"
+  | "IRRIGATION_EQUIPMENT"
+  | "CREDIT_LOAN"
+  | "INFRASTRUCTURE";
+
+export type SchemeApplicationStatus =
+  | "SAVED"
+  | "DOCUMENTS_READY"
+  | "APPLIED"
+  | "APPROVED";
+
+export interface GovtSchemeResponse {
+  id: string;
+  schemeCode: string;
+  titleEn: string;
+  titleMr: string;
+  ministryOrDept: string;
+  stateScope: string;
+  category: SchemeCategory;
+  benefitSummaryEn: string;
+  benefitSummaryMr: string;
+  eligibilityCriteriaEn: string;
+  eligibilityCriteriaMr: string;
+  maxLandAcres: number | null;
+  cropCategories: string;
+  documentsRequiredEn: string;
+  documentsRequiredMr: string;
+  officialPortalUrl: string;
+  eligibleForFarmer: boolean;
+  eligibilityReason: string;
+  bookmarkStatus: SchemeApplicationStatus | null;
+  bookmarkNotes: string | null;
+}
+
+export interface SchemeDirectoryResponse {
+  farmerState: string | null;
+  farmerLandAcres: number;
+  totalCount: number;
+  eligibleCount: number;
+  bookmarkedCount: number;
+  schemes: GovtSchemeResponse[];
+}
+
+export interface UpsertSchemeBookmarkPayload {
+  applicationStatus: SchemeApplicationStatus;
+  notes?: string | null;
+}
+
+export interface SchemeBookmarkResponse {
+  schemeId: string;
+  applicationStatus: SchemeApplicationStatus;
+  notes: string | null;
+  updatedAt: string;
 }

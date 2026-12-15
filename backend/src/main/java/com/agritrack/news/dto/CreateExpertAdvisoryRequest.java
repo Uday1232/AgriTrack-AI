@@ -21,9 +21,31 @@ public record CreateExpertAdvisoryRequest(
         @Size(max = 4000, message = "Marathi summary must be at most 4000 characters")
         String summaryMr,
 
+        @Size(max = 12000, message = "Detailed content must be at most 12000 characters")
+        String contentEn,
+
+        @Size(max = 12000, message = "Marathi detailed content must be at most 12000 characters")
+        String contentMr,
+
+        @Size(max = 2000, message = "Key takeaways must be at most 2000 characters")
+        String keyTakeawaysEn,
+
+        @Size(max = 2000, message = "Marathi key takeaways must be at most 2000 characters")
+        String keyTakeawaysMr,
+
         @NotNull(message = "Category is required")
         AgriNewsCategory category,
 
         AgriNewsTargetRole targetRole
 ) {
+    public CreateExpertAdvisoryRequest(
+            String titleEn,
+            String titleMr,
+            String summaryEn,
+            String summaryMr,
+            AgriNewsCategory category,
+            AgriNewsTargetRole targetRole
+    ) {
+        this(titleEn, titleMr, summaryEn, summaryMr, null, null, null, null, category, targetRole);
+    }
 }

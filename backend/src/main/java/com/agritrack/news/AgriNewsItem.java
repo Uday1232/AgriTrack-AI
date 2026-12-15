@@ -32,6 +32,21 @@ public class AgriNewsItem {
     @Column(name = "summary_mr", columnDefinition = "TEXT")
     private String summaryMr;
 
+    @Column(name = "content_en", columnDefinition = "TEXT")
+    private String contentEn;
+
+    @Column(name = "content_mr", columnDefinition = "TEXT")
+    private String contentMr;
+
+    @Column(name = "key_takeaways_en", columnDefinition = "TEXT")
+    private String keyTakeawaysEn;
+
+    @Column(name = "key_takeaways_mr", columnDefinition = "TEXT")
+    private String keyTakeawaysMr;
+
+    @Column(name = "read_time_minutes", nullable = false)
+    private int readTimeMinutes = 2;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 40)
     private AgriNewsCategory category;
@@ -66,6 +81,9 @@ public class AgriNewsItem {
         }
         if (this.publishedAt == null) {
             this.publishedAt = now;
+        }
+        if (this.readTimeMinutes < 1) {
+            this.readTimeMinutes = 1;
         }
     }
 
@@ -103,6 +121,46 @@ public class AgriNewsItem {
 
     public void setSummaryMr(String summaryMr) {
         this.summaryMr = summaryMr;
+    }
+
+    public String getContentEn() {
+        return contentEn;
+    }
+
+    public void setContentEn(String contentEn) {
+        this.contentEn = contentEn;
+    }
+
+    public String getContentMr() {
+        return contentMr;
+    }
+
+    public void setContentMr(String contentMr) {
+        this.contentMr = contentMr;
+    }
+
+    public String getKeyTakeawaysEn() {
+        return keyTakeawaysEn;
+    }
+
+    public void setKeyTakeawaysEn(String keyTakeawaysEn) {
+        this.keyTakeawaysEn = keyTakeawaysEn;
+    }
+
+    public String getKeyTakeawaysMr() {
+        return keyTakeawaysMr;
+    }
+
+    public void setKeyTakeawaysMr(String keyTakeawaysMr) {
+        this.keyTakeawaysMr = keyTakeawaysMr;
+    }
+
+    public int getReadTimeMinutes() {
+        return readTimeMinutes;
+    }
+
+    public void setReadTimeMinutes(int readTimeMinutes) {
+        this.readTimeMinutes = Math.max(1, readTimeMinutes);
     }
 
     public AgriNewsCategory getCategory() {

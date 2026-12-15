@@ -1,7 +1,15 @@
 "use client";
 
 import React from "react";
-import { Award, Calendar, ExternalLink, Newspaper } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  Calendar,
+  Clock,
+  ExternalLink,
+  ListChecks,
+  Newspaper,
+} from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 import type {
   AgriNewsCategory,
@@ -13,6 +21,7 @@ interface AgriNewsCardProps {
   item: AgriNewsItemResponse;
   language: LanguagePreference;
   t: Dictionary;
+  onReadMore: (item: AgriNewsItemResponse) => void;
 }
 
 const CATEGORY_STYLES: Record<AgriNewsCategory, string> = {
@@ -33,7 +42,20 @@ function formatPublishedDate(iso: string, language: LanguagePreference): string 
   }).format(date);
 }
 
-export function AgriNewsCard({ item, language, t }: AgriNewsCardProps) {
+function countTakeaways(raw: string | null): number {
+  if (!raw || !raw.trim()) return 0;
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean).length;
+}
+
+export function AgriNewsCard({
+  item,
+  language,
+  t,
+  onReadMore,
+}: AgriNewsCardProps) {
   const n = t.news;
   const title =
     language === "MR" && item.titleMr && item.titleMr.trim()
@@ -43,6 +65,11 @@ export function AgriNewsCard({ item, language, t }: AgriNewsCardProps) {
     language === "MR" && item.summaryMr && item.summaryMr.trim()
       ? item.summaryMr
       : item.summaryEn;
+
+  const takeawaysCount =
+    language === "MR"
+      ? countTakeaways(item.keyTakeawaysMr) || countTakeaways(item.keyTakeawaysEn)
+      : countTakeaways(item.keyTakeawaysEn);
 
   return (
     <article className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 sm:p-6">
@@ -72,10 +99,25 @@ export function AgriNewsCard({ item, language, t }: AgriNewsCardProps) {
           {title}
         </h2>
 
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">{summary}</p>
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">
+          {summary}
+        </p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1 font-medium text-slate-600">
+            <Clock className="h-3.5 w-3.5 text-[#D97706]" />~
+            {item.readTimeMinutes || 2} {n.minReadSuffix}
+          </span>
+          {takeawaysCount > 0 && (
+            <span className="inline-flex items-center gap-1 font-medium text-[#15803D]">
+              <ListChecks className="h-3.5 w-3.5" />
+              {takeawaysCount} {n.takeawaysUnit}
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 text-xs text-slate-500">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
             <Newspaper className="h-3.5 w-3.5 text-[#15803D]" />
@@ -87,17 +129,28 @@ export function AgriNewsCard({ item, language, t }: AgriNewsCardProps) {
           </span>
         </div>
 
-        {item.externalUrl && (
-          <a
-            href={item.externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[#15803D] hover:underline"
+        <div className="flex flex-wrap items-center gap-3">
+          {item.externalUrl && (
+            <a
+              href={item.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900 hover:underline"
+            >
+              <span>{n.readSource}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onReadMore(item)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-[#15803D] transition hover:bg-emerald-100"
           >
-            <span>{n.readSource}</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        )}
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>{n.readFullArticle}</span>
+          </button>
+        </div>
       </div>
     </article>
   );

@@ -37,6 +37,10 @@ export function PublishAdvisoryModal({
   const [titleMr, setTitleMr] = useState("");
   const [summaryEn, setSummaryEn] = useState("");
   const [summaryMr, setSummaryMr] = useState("");
+  const [contentEn, setContentEn] = useState("");
+  const [contentMr, setContentMr] = useState("");
+  const [keyTakeawaysEn, setKeyTakeawaysEn] = useState("");
+  const [keyTakeawaysMr, setKeyTakeawaysMr] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,6 +62,10 @@ export function PublishAdvisoryModal({
         titleMr: titleMr.trim() || null,
         summaryEn: summaryEn.trim(),
         summaryMr: summaryMr.trim() || null,
+        contentEn: contentEn.trim() || null,
+        contentMr: contentMr.trim() || null,
+        keyTakeawaysEn: keyTakeawaysEn.trim() || null,
+        keyTakeawaysMr: keyTakeawaysMr.trim() || null,
       });
       onClose();
     } catch (err) {
@@ -191,13 +199,73 @@ export function PublishAdvisoryModal({
               {m.summaryMrLabel}
             </label>
             <textarea
-              rows={3}
+              rows={2}
               maxLength={4000}
               value={summaryMr}
               onChange={(e) => setSummaryMr(e.target.value)}
               placeholder={m.summaryMrPlaceholder}
               className={inputClass}
             />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {m.contentEnLabel}
+              </label>
+              <textarea
+                rows={4}
+                maxLength={12000}
+                value={contentEn}
+                onChange={(e) => setContentEn(e.target.value)}
+                placeholder={m.contentEnPlaceholder}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {m.contentMrLabel}
+              </label>
+              <textarea
+                rows={4}
+                maxLength={12000}
+                value={contentMr}
+                onChange={(e) => setContentMr(e.target.value)}
+                placeholder={m.contentMrPlaceholder}
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {m.takeawaysEnLabel}
+              </label>
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={keyTakeawaysEn}
+                onChange={(e) => setKeyTakeawaysEn(e.target.value)}
+                placeholder={m.takeawaysEnPlaceholder}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {m.takeawaysMrLabel}
+              </label>
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={keyTakeawaysMr}
+                onChange={(e) => setKeyTakeawaysMr(e.target.value)}
+                placeholder={m.takeawaysMrPlaceholder}
+                className={inputClass}
+              />
+            </div>
           </div>
 
           <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:justify-end">
